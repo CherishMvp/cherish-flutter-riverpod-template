@@ -1,16 +1,41 @@
-# cherish_flutter_riverpod_template
+# Cherish Flutter Riverpod Template
 
-A new Flutter project.
+A robust, production-ready Flutter template implementing a clean, feature-first architecture using the Riverpod + Freezed ecosystem.
 
-## Getting Started
+## 🚀 Getting Started
 
-This project is a starting point for a Flutter application.
+### 1. Install Dependencies
+```bash
+flutter pub get
+```
 
-A few resources to get you started if this is your first Flutter project:
+### 2. Code Generation (Crucial Step)
+This project relies heavily on code generation for State Management (`Riverpod`) and Immutable Data Models (`Freezed`).
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+**During Active Development (Auto-Generate on save):**
+You **MUST** run the `watch` command in a separate terminal. It will actively watch your files and automatically regenerate the `.g.dart` and `.freezed.dart` files whenever you hit save. This prevents you from having to manually run the build command every time you modify a provider or model.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+dart run build_runner watch --delete-conflicting-outputs
+```
+
+*Alternatively, to run it just once (e.g., in a CI/CD pipeline):*
+```bash
+dart run build_runner build --delete-conflicting-outputs
+```
+
+## 🏗 Architecture (Feature-First)
+
+The codebase is organized by business feature rather than technical layers. Every feature resides in `lib/features/<feature_name>/` and follows this structure:
+*   `presentation/` - UI Pages and Widgets.
+*   `application/` - Riverpod Providers and Notifiers (Business Logic).
+*   `domain/` - Freezed Models and Entities.
+*   `data/` - Repositories, APIs, and Data Sources.
+
+## 🛠 Tech Stack
+*   **State Management:** Riverpod 2.x
+*   **Networking:** Dio + Pretty Dio Logger
+*   **Routing:** GoRouter
+*   **Data Models:** Freezed + JSON Serializable
+*   **Storage:** Shared Preferences (Sync) + Flutter Secure Storage (Async/Encrypted)
+*   **UI Utils:** Flutter EasyLoading
