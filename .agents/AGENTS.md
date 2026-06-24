@@ -123,3 +123,62 @@ Or for continuous generation during development:
 ```bash
 dart run build_runner watch --delete-conflicting-outputs
 ```
+
+---
+
+## 5. Networking Paradigm (Dio)
+
+All HTTP requests must go through the centralized `DioClient` and its interceptors.
+
+### Rule 5.1: Dio Provider
+Do not instantiate `Dio` directly in repositories. Always inject it via Riverpod:
+```dart
+final dio = ref.watch(dioProvider);
+```
+
+### Rule 5.2: Error Handling
+Never expose raw `DioException` to the UI or Application layer. Map them to our custom `ApiException` inside the repository or data layer, then throw or return a Failure object.
+```dart
+try {
+  final response = await dio.get('/api/data');
+  return Data.fromJson(response.data);
+} on DioException catch (e) {
+  throw ApiException.fromDioException(e);
+}
+```
+
+---
+
+## 6. Routing Paradigm (GoRouter)
+
+We use declarative routing with **GoRouter**.
+
+### Rule 6.1: Router Provider
+The router is defined as a Riverpod Provider (`appRouterProvider`). Future routes should be added there.
+### Rule 6.2: Navigation
+Always prefer `context.go()` or `context.push()` over Navigator 1.0. If you need to access parameters, use `GoRouterState.of(context)`.
+
+---
+
+## 7. Storage Paradigm
+
+We strictly separate secure storage from standard key-value configuration.
+
+*   **SharedPreferences**: Used ONLY for non-sensitive, synchronous app settings (e.g., ThemeMode, FirstLaunch flag).
+*   **FlutterSecureStorage**: Used ONLY for highly sensitive, asynchronous data (e.g., JWT Access Tokens, Refresh Tokens, Passwords). Managed via `TokenStorage`.
+
+---
+
+## 8. UI Paradigm (ConsumerWidget)
+
+*   **Avoid StatefulWidget**: Always default to `ConsumerWidget` or `ConsumerStatefulWidget`.
+*   **AsyncValue Handling**: When watching an `AsyncNotifier`, strictly use `.when()` or `.maybeWhen()` to handle `data`, `loading`, and `error` states gracefully in the UI.
+
+```dart
+final authState = ref.watch(authNotifierProvider);
+return authState.when(
+  data: (user) => Text(user.name),
+  loading: () => CircularProgressIndicator(),
+  error: (err, stack) => Text('Error: $err'),
+);
+```
