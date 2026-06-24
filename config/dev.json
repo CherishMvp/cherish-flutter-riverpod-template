@@ -1,0 +1,4 @@
+{
+  "ENV_NAME": "dev",
+  "BASE_URL": "https://api.dev.cherish.com"
+}
