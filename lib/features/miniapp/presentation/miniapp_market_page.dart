@@ -17,6 +17,8 @@ class MiniAppMarketPage extends ConsumerWidget {
         assetPath = 'assets/ai_hub.zip';
       } else if (appId == 'lucky_draw_789') {
         assetPath = 'assets/lucky_draw.zip';
+      } else if (appId == 'badge_collection_888') {
+        assetPath = 'assets/badge_collection.zip';
       } else {
         assetPath = 'assets/mock_miniapp.zip';
       }
@@ -27,7 +29,6 @@ class MiniAppMarketPage extends ConsumerWidget {
           .read(miniAppManagerProvider.notifier)
           .installAppFromAsset(appId, assetPath);
       ref.read(installingAppProvider.notifier).state = null;
-      ToastUtils.showSuccess('Installed Successfully!');
     } catch (e) {
       ref.read(installingAppProvider.notifier).state = null;
       ToastUtils.showError(e.toString());
@@ -36,7 +37,6 @@ class MiniAppMarketPage extends ConsumerWidget {
 
   void _removeApp(WidgetRef ref, String appId) {
     ref.read(miniAppManagerProvider.notifier).removeApp(appId);
-    ToastUtils.showSuccess('Removed');
   }
 
   @override
@@ -60,6 +60,11 @@ class MiniAppMarketPage extends ConsumerWidget {
         'id': 'lucky_draw_789',
         'name': 'Lucky Draw',
         'desc': 'Spin the wheel and test your luck!',
+      },
+      {
+        'id': 'badge_collection_888',
+        'name': 'Badge Collection',
+        'desc': 'View your badges with stunning Hero animations.',
       },
     ];
 

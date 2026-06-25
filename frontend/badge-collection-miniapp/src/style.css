@@ -1,0 +1,123 @@
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  color: #fff;
+  background-color: #1a1a2e;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+#app {
+  padding: 20px;
+}
+
+/* Grid Layout */
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 20px;
+  padding-bottom: 50px;
+}
+
+.badge-card {
+  background: #16213e;
+  border-radius: 16px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+  transition: transform 0.2s;
+}
+
+.badge-card:active {
+  transform: scale(0.95);
+}
+
+.badge-icon {
+  font-size: 3rem;
+  margin-bottom: 10px;
+  /* Default transition name is none */
+  view-transition-name: none;
+}
+
+.badge-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  color: #e94560;
+}
+
+/* Detail View */
+.detail-view {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #0f3460;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 80px;
+  opacity: 0;
+  pointer-events: none;
+  /* Not animated by View Transitions by default, just plain CSS */
+}
+
+.detail-view.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.detail-icon {
+  font-size: 8rem;
+  margin-bottom: 20px;
+  /* View transition name will be applied via JS dynamically */
+}
+
+.detail-title {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #e94560;
+  margin-bottom: 10px;
+}
+
+.detail-desc {
+  font-size: 1.1rem;
+  color: #ccc;
+  text-align: center;
+  max-width: 80%;
+}
+
+.close-btn {
+  position: absolute;
+  top: 30px;
+  right: 30px;
+  background: #e94560;
+  border: none;
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(233, 69, 96, 0.4);
+}
+
+/* View Transitions Overrides */
+::view-transition-old(hero-badge),
+::view-transition-new(hero-badge) {
+  /* Keep aspect ratio and morph smoothly */
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
