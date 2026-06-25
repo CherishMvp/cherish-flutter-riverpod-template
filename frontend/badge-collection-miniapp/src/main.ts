@@ -52,30 +52,36 @@ grid.addEventListener('click', (e) => {
 
   const sourceIcon = document.getElementById(`icon-${id}`)!;
 
-  // Fallback for browsers that don't support view transitions
-  if (!document.startViewTransition) {
-    showDetail(badge);
-    return;
-  }
+  // 1. First: Get initial state of the source icon
+  const firstRect = sourceIcon.getBoundingClientRect();
 
-  // 1. Assign transition name to the SOURCE element
-  sourceIcon.style.viewTransitionName = 'hero-badge';
+  // Show the detail view to calculate the Last state
+  showDetail(badge);
+  detailView.classList.add('animating'); // use 'animating' class to keep it transparent initially
+  detailIcon.style.opacity = '0'; // hide real target initially
 
-  // 2. Start the transition
-  const transition = document.startViewTransition(() => {
-    // 3. Remove transition name from source
-    sourceIcon.style.viewTransitionName = 'none';
-    
-    // 4. Update DOM for detail view
-    showDetail(badge);
-    
-    // 5. Assign transition name to the TARGET element
-    detailIcon.style.viewTransitionName = 'hero-badge';
-  });
+  // 2. Last: Get final state of the target icon
+  requestAnimationFrame(() => {
+    const lastRect = detailIcon.getBoundingClientRect();
 
-  // 6. Cleanup after transition completes
-  transition.finished.finally(() => {
-    detailIcon.style.viewTransitionName = 'none';
+    // 3. Invert: Calculate differences
+    const deltaX = firstRect.left - lastRect.left;
+    const deltaY = firstRect.top - lastRect.top;
+    const scaleW = firstRect.width / lastRect.width;
+    const scaleH = firstRect.height / lastRect.height;
+
+    // Apply the inverted transform to the target to make it look like the source
+    detailIcon.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(${scaleW}, ${scaleH})`;
+    detailIcon.style.transition = 'none';
+    detailIcon.style.opacity = '1';
+
+    // 4. Play: Animate to natural state
+    requestAnimationFrame(() => {
+      detailIcon.style.transition = 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
+      detailIcon.style.transform = '';
+      detailView.classList.remove('animating');
+      detailView.classList.add('active'); // start fade in for background
+    });
   });
 });
 
@@ -84,29 +90,25 @@ closeBtn.addEventListener('click', () => {
 
   const sourceIcon = document.getElementById(`icon-${currentActiveId}`)!;
 
-  if (!document.startViewTransition) {
+  const firstRect = detailIcon.getBoundingClientRect();
+  const lastRect = sourceIcon.getBoundingClientRect();
+
+  const deltaX = lastRect.left - firstRect.left;
+  const deltaY = lastRect.top - firstRect.top;
+  const scaleW = lastRect.width / firstRect.width;
+  const scaleH = lastRect.height / firstRect.height;
+
+  // Animate the detailIcon back to the grid position
+  detailIcon.style.transition = 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
+  detailIcon.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(${scaleW}, ${scaleH})`;
+  detailView.classList.remove('active');
+
+  setTimeout(() => {
     hideDetail();
-    return;
-  }
-
-  // 1. Assign transition name to the TARGET (which is currently the detail icon)
-  detailIcon.style.viewTransitionName = 'hero-badge';
-
-  const transition = document.startViewTransition(() => {
-    // 2. Remove transition name from detail icon
-    detailIcon.style.viewTransitionName = 'none';
-    
-    // 3. Update DOM to hide detail view
-    hideDetail();
-    
-    // 4. Assign transition name back to the grid icon
-    sourceIcon.style.viewTransitionName = 'hero-badge';
-  });
-
-  transition.finished.finally(() => {
-    sourceIcon.style.viewTransitionName = 'none';
+    detailIcon.style.transition = 'none';
+    detailIcon.style.transform = '';
     currentActiveId = null;
-  });
+  }, 400); // Wait for animation to finish
 });
 
 function showDetail(badge: any) {

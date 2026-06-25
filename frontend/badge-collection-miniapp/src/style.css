@@ -42,8 +42,6 @@ body {
 .badge-icon {
   font-size: 3rem;
   margin-bottom: 10px;
-  /* Default transition name is none */
-  view-transition-name: none;
 }
 
 .badge-name {
@@ -68,10 +66,16 @@ body {
   padding-top: 80px;
   opacity: 0;
   pointer-events: none;
-  /* Not animated by View Transitions by default, just plain CSS */
+  transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.detail-view.animating {
+  display: flex;
+  opacity: 0;
 }
 
 .detail-view.active {
+  display: flex;
   opacity: 1;
   pointer-events: auto;
 }
@@ -79,7 +83,8 @@ body {
 .detail-icon {
   font-size: 8rem;
   margin-bottom: 20px;
-  /* View transition name will be applied via JS dynamically */
+  transform-origin: top left;
+  will-change: transform;
 }
 
 .detail-title {
@@ -112,12 +117,4 @@ body {
   justify-content: center;
   cursor: pointer;
   box-shadow: 0 4px 10px rgba(233, 69, 96, 0.4);
-}
-
-/* View Transitions Overrides */
-::view-transition-old(hero-badge),
-::view-transition-new(hero-badge) {
-  /* Keep aspect ratio and morph smoothly */
-  animation-duration: 0.4s;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
