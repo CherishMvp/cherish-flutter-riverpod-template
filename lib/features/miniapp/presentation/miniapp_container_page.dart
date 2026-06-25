@@ -1,10 +1,10 @@
-import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/utils/app_logger.dart';
 import '../../../core/miniapp/miniapp_js_bridge.dart';
+import '../../../core/miniapp/miniapp_local_server.dart';
 import '../application/miniapp_manager.dart';
 import 'widgets/capsule_button.dart';
 
@@ -20,16 +20,6 @@ class MiniAppContainerPage extends ConsumerStatefulWidget {
 class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> {
   InAppWebViewController? webViewController;
   final MiniAppJSBridge _jsBridge = MiniAppJSBridge();
-
-  String _getMimeType(String filePath) {
-    if (filePath.endsWith('.html')) return 'text/html';
-    if (filePath.endsWith('.js')) return 'application/javascript';
-    if (filePath.endsWith('.css')) return 'text/css';
-    if (filePath.endsWith('.png')) return 'image/png';
-    if (filePath.endsWith('.jpg') || filePath.endsWith('.jpeg')) return 'image/jpeg';
-    if (filePath.endsWith('.json')) return 'application/json';
-    return 'text/plain';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,12 +49,11 @@ class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> {
         children: [
           InAppWebView(
             initialUrlRequest: URLRequest(
-              url: WebUri('miniapp://${widget.appId}/index.html'),
+              url: WebUri('http://127.0.0.1:${MiniAppLocalServer.instance.port}/miniapps/${widget.appId}/${currentApp.version}/index.html'),
             ),
             initialSettings: InAppWebViewSettings(
               javaScriptEnabled: true,
               transparentBackground: true,
-              resourceCustomSchemes: ['miniapp'],
               allowFileAccessFromFileURLs: true,
               allowUniversalAccessFromFileURLs: true,
             ),
@@ -82,36 +71,8 @@ class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> {
                 },
               );
             },
-            onLoadResourceWithCustomScheme: (controller, request) async {
-              debugPrint('Intercepted Scheme Request: ${request.url}');
-              
-              if (request.url.scheme == 'miniapp') {
-                final path = request.url.path;
-                final localFilePath = '${currentApp.localPath}$path';
-                
-                final file = File(localFilePath);
-                if (await file.exists()) {
-                  final data = await file.readAsBytes();
-                  final mimeType = _getMimeType(localFilePath);
-                  
-                  return CustomSchemeResponse(
-                    data: data,
-                    contentType: mimeType,
-                    contentEncoding: 'utf-8',
-                  );
-                } else {
-                  debugPrint('Local file not found: $localFilePath');
-                  return CustomSchemeResponse(
-                    data: Uint8List.fromList('404 Not Found'.codeUnits),
-                    contentType: 'text/plain',
-                    contentEncoding: 'utf-8',
-                  );
-                }
-              }
-              return null;
-            },
             onConsoleMessage: (controller, consoleMessage) {
-              debugPrint('JS Console: ${consoleMessage.message}');
+              AppLogger.d('JS Console: ${consoleMessage.message}');
             },
           ),
           
@@ -120,7 +81,7 @@ class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> {
             right: 15,
             child: CapsuleButton(
               onMoreTap: () {
-                debugPrint('More tapped');
+                AppLogger.d('More tapped');
               },
               onCloseTap: () {
                 if (context.canPop()) {

@@ -1,0 +1,97 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../../core/utils/toast_utils.dart';
+import '../application/miniapp_manager.dart';
+
+class MiniAppMarketPage extends ConsumerWidget {
+  const MiniAppMarketPage({super.key});
+
+  void _installZipApp(BuildContext context, WidgetRef ref, String appId) async {
+    ToastUtils.showLoading('Installing...');
+    try {
+      await ref.read(miniAppManagerProvider.notifier).installAppFromAsset(appId, 'assets/mock_miniapp.zip');
+      ToastUtils.dismiss();
+      ToastUtils.showSuccess('Installed Successfully!');
+    } catch (e) {
+      ToastUtils.dismiss();
+      ToastUtils.showError(e.toString());
+    }
+  }
+
+  void _removeApp(WidgetRef ref, String appId) {
+    ref.read(miniAppManagerProvider.notifier).removeApp(appId);
+    ToastUtils.showSuccess('Removed');
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final installedApps = ref.watch(miniAppManagerProvider);
+    
+    // Mock available apps from server
+    final availableApps = [
+      {'id': 'test_app_123', 'name': 'AI Inspiration Hub', 'desc': 'Demo AI capabilities and storage.'},
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Mini-App Market'),
+      ),
+      body: ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: availableApps.length,
+        itemBuilder: (context, index) {
+          final appInfo = availableApps[index];
+          final appId = appInfo['id']!;
+          
+          final isInstalled = installedApps.any((app) => app.appId == appId);
+
+          return Card(
+            elevation: 2,
+            margin: const EdgeInsets.only(bottom: 16),
+            child: ListTile(
+              contentPadding: const EdgeInsets.all(16),
+              leading: Container(
+                width: 50,
+                height: 50,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.extension, size: 30),
+              ),
+              title: Text(appInfo['name']!, style: const TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 8.0),
+                child: Text(appInfo['desc']!),
+              ),
+              trailing: isInstalled
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.delete, color: Colors.red),
+                          onPressed: () => _removeApp(ref, appId),
+                        ),
+                        ElevatedButton(
+                          onPressed: () => context.push('/miniapp/$appId'),
+                          child: const Text('Open'),
+                        ),
+                      ],
+                    )
+                  : ElevatedButton.icon(
+                      icon: const Icon(Icons.download),
+                      label: const Text('Install'),
+                      onPressed: () => _installZipApp(context, ref, appId),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Theme.of(context).colorScheme.primary,
+                        foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                      ),
+                    ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

@@ -6,6 +6,7 @@ import 'package:cherish_flutter_riverpod_template/features/bootstrap/presentatio
 import 'package:cherish_flutter_riverpod_template/features/auth/presentation/login_screen.dart';
 import 'package:cherish_flutter_riverpod_template/features/home/presentation/home_screen.dart';
 import 'package:cherish_flutter_riverpod_template/features/miniapp/presentation/miniapp_container_page.dart';
+import 'package:cherish_flutter_riverpod_template/features/miniapp/presentation/miniapp_market_page.dart';
 
 part 'app_router.g.dart';
 
@@ -19,6 +20,14 @@ GoRouter appRouter(AppRouterRef ref) {
     navigatorKey: rootNavigatorKey,
     initialLocation: '/splash',
     routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: '/miniapp-market',
+        builder: (context, state) => const MiniAppMarketPage(),
+      ),
       GoRoute(
         path: '/splash',
         builder: (context, state) => const SplashScreen(),

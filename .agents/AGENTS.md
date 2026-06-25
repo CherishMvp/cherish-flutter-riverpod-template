@@ -182,3 +182,19 @@ return authState.when(
   error: (err, stack) => Text('Error: $err'),
 );
 ```
+
+---
+
+## 9. Code Editing & Tool Replacement Safety
+
+When modifying files using `replace_file_content` or `multi_replace_file_content`, you MUST adhere to the following strict safety guidelines to prevent syntax errors and structural corruption:
+
+### Rule 9.1: Unique and Precise Targeting
+`TargetContent` must be entirely unique within the file. Avoid generic snippets like `} catch (e) { ... }` unless accompanied by enough surrounding context (e.g., method signatures or specific comments) to make it unambiguously unique.
+
+### Rule 9.2: Structural Integrity and Brace Balancing
+Never truncate or "slice" the closing braces (`}`) of a preceding method when targeting the beginning of a new method. If your target region borders a structural boundary, always include the full boundary (all closing braces) in BOTH the `TargetContent` and `ReplacementContent` to guarantee balanced braces.
+
+### Rule 9.3: Proactive Verification
+After performing multi-line replacements—especially those involving structural changes (methods, classes, widgets)—proactively run `flutter analyze` or `dart analyze` in the background to instantly catch any syntax errors or missing braces before concluding your turn.
+

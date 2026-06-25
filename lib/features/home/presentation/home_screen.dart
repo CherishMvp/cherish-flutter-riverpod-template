@@ -7,7 +7,6 @@ import 'package:cherish_flutter_riverpod_template/core/network/dio_client.dart';
 import 'package:cherish_flutter_riverpod_template/core/exceptions/api_exception.dart';
 import 'package:dio/dio.dart';
 import 'package:go_router/go_router.dart';
-import 'package:cherish_flutter_riverpod_template/features/miniapp/application/miniapp_manager.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -46,18 +45,6 @@ class HomeScreen extends ConsumerWidget {
       ToastUtils.dismiss();
       final apiException = ApiException.fromDioException(dioErr);
       ToastUtils.showError('Mapped API Error: ${apiException.message}');
-    } catch (e) {
-      ToastUtils.dismiss();
-      ToastUtils.showError(e.toString());
-    }
-  }
-
-  void _installZipApp(WidgetRef ref) async {
-    ToastUtils.showLoading('Installing mock zip...');
-    try {
-      await ref.read(miniAppManagerProvider.notifier).installAppFromAsset('test_app_123', 'assets/mock_miniapp.zip');
-      ToastUtils.dismiss();
-      ToastUtils.showSuccess('Install Success!');
     } catch (e) {
       ToastUtils.dismiss();
       ToastUtils.showError(e.toString());
@@ -185,20 +172,9 @@ class HomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               ElevatedButton.icon(
-                icon: const Icon(Icons.download),
-                label: const Text('1. Install Zip Offline Package'),
-                onPressed: () => _installZipApp(ref),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  backgroundColor: Colors.teal,
-                  foregroundColor: Colors.white,
-                ),
-              ),
-              const SizedBox(height: 12),
-              ElevatedButton.icon(
-                icon: const Icon(Icons.apps),
-                label: const Text('2. Open Test Mini-App'),
-                onPressed: () => context.push('/miniapp/test_app_123'),
+                icon: const Icon(Icons.store),
+                label: const Text('Enter Mini-App Market'),
+                onPressed: () => context.push('/miniapp-market'),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   backgroundColor: Colors.indigo,

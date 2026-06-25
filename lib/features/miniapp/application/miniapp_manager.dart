@@ -3,18 +3,58 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:archive/archive.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:crypto/crypto.dart';
+import '../../../core/utils/app_logger.dart';
+import '../../../core/miniapp/miniapp_local_server.dart';
 import '../domain/miniapp_entity.dart';
+import '../../../core/network/dio_client.dart';
 
 part 'miniapp_manager.g.dart';
 
-@riverpod
+@Riverpod(keepAlive: true)
 class MiniAppManager extends _$MiniAppManager {
   @override
   List<MiniAppEntity> build() {
+    // Start the local proxy server for WebView in the background
+    MiniAppLocalServer.instance.start();
     return [];
   }
 
-  /// Installs an app from a local asset zip file (for testing)
+  /// Installs an app from a network URL (Production flow)
+  Future<MiniAppEntity> installAppFromNetwork(String appId, String url, String version, {String? expectedMd5}) async {
+    final tempDir = await getTemporaryDirectory();
+    final tempZipFile = File('${tempDir.path}/${appId}_$version.zip');
+
+    try {
+      // 1. Download to temporary directory
+      final dio = ref.read(dioProvider);
+      await dio.download(url, tempZipFile.path);
+
+      // 2. Verification / Decryption (MD5 checksum example)
+      final bytes = await tempZipFile.readAsBytes();
+      if (expectedMd5 != null) {
+        final hash = md5.convert(bytes).toString();
+        if (hash != expectedMd5) {
+          throw Exception('Package verification failed: MD5 mismatch.');
+        }
+      }
+      
+      // (Optional: If encrypted, perform AES decryption here before extraction)
+
+      // 3. Extract to specified directory
+      final entity = await _extractAndSave(appId, bytes, 'Cloud App $appId', version);
+      return entity;
+
+    } finally {
+      // 4. Cleanup original zip
+      if (await tempZipFile.exists()) {
+        await tempZipFile.delete();
+        AppLogger.d('Cleaned up temporary zip file: ${tempZipFile.path}');
+      }
+    }
+  }
+
+  /// Installs an app from a local asset zip file (For Development/Testing)
   Future<MiniAppEntity> installAppFromAsset(String appId, String assetPath) async {
     final byteData = await rootBundle.load(assetPath);
     final buffer = byteData.buffer.asUint8List();
@@ -24,7 +64,8 @@ class MiniAppManager extends _$MiniAppManager {
 
   Future<MiniAppEntity> _extractAndSave(String appId, List<int> zipBytes, String name, String version) async {
     final appDocDir = await getApplicationDocumentsDirectory();
-    final miniAppDir = Directory('${appDocDir.path}/miniapps/$appId');
+    // Use versioning in path: /miniapps/{appId}/{version}/
+    final miniAppDir = Directory('${appDocDir.path}/miniapps/$appId/$version');
     
     if (await miniAppDir.exists()) {
       await miniAppDir.delete(recursive: true);
@@ -62,6 +103,7 @@ class MiniAppManager extends _$MiniAppManager {
     
     if (await miniAppDir.exists()) {
       await miniAppDir.delete(recursive: true);
+      AppLogger.d('Removed miniapp directory: ${miniAppDir.path}');
     }
     
     state = state.where((e) => e.appId != appId).toList();

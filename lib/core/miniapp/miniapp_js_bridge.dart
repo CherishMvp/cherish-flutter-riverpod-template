@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
+import '../utils/app_logger.dart';
 
 typedef JSBridgeHandler = Future<dynamic> Function(Map<String, dynamic> params);
 
@@ -10,7 +10,7 @@ class MiniAppJSBridge {
   MiniAppJSBridge() {
     // Register base handlers
     registerHandler('ping', (params) async {
-      debugPrint('JSBridge Ping received with params: $params');
+      AppLogger.d('JSBridge Ping received with params: $params');
       return {'result': 'pong', 'timestamp': DateTime.now().millisecondsSinceEpoch};
     });
 
@@ -24,13 +24,13 @@ class MiniAppJSBridge {
     });
 
     // Simple memory storage for demo purposes
-    final Map<String, dynamic> _mockStorage = {};
+    final Map<String, dynamic> mockStorage = {};
 
     registerHandler('setStorage', (params) async {
       final key = params['key'] as String?;
       final data = params['data'];
       if (key != null) {
-        _mockStorage[key] = data;
+        mockStorage[key] = data;
         return true;
       }
       throw Exception('Key is required');
@@ -39,7 +39,7 @@ class MiniAppJSBridge {
     registerHandler('getStorage', (params) async {
       final key = params['key'] as String?;
       if (key != null) {
-        return _mockStorage[key];
+        return mockStorage[key];
       }
       throw Exception('Key is required');
     });
@@ -71,11 +71,20 @@ class MiniAppJSBridge {
         final result = await _handlers[method]!(params);
         return _buildResponse(callbackId, true, result);
       } else {
-        return _buildResponse(callbackId, false, 'Method $method not found');
+        AppLogger.w('No handler registered for JSBridge method: $method');
+        return jsonEncode({
+          'success': false,
+          'callbackId': callbackId,
+          'data': 'Method not found'
+        });
       }
-    } catch (e) {
-      debugPrint('JSBridge Error handling message: $e');
-      return _buildResponse('', false, e.toString());
+    } catch (e, stack) {
+      AppLogger.e('Error handling JSBridge message', error: e, stackTrace: stack);
+      return jsonEncode({
+        'success': false,
+        'callbackId': '',
+        'data': e.toString()
+      });
     }
   }
 
