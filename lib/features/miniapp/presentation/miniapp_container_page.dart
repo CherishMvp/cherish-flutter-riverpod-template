@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../core/miniapp/miniapp_js_bridge.dart';
 import '../../../core/miniapp/miniapp_local_server.dart';
+import '../../../core/network/dio_client.dart';
 import '../application/miniapp_manager.dart';
 import 'widgets/capsule_button.dart';
 
@@ -19,7 +20,13 @@ class MiniAppContainerPage extends ConsumerStatefulWidget {
 
 class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> {
   InAppWebViewController? webViewController;
-  final MiniAppJSBridge _jsBridge = MiniAppJSBridge();
+  late final MiniAppJSBridge _jsBridge;
+
+  @override
+  void initState() {
+    super.initState();
+    _jsBridge = MiniAppJSBridge(ref.read(dioProvider));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,15 +66,17 @@ class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> {
             ),
             onWebViewCreated: (controller) {
               webViewController = controller;
-              
               controller.addJavaScriptHandler(
-                handlerName: 'JSBridgeChannel',
+                handlerName: 'JSBridge',
                 callback: (args) async {
-                  if (args.isNotEmpty) {
-                    final message = args[0].toString();
+                  AppLogger.d('addJavaScriptHandler triggered with args: $args');
+                  try {
+                    final message = args[0] as String;
                     return await _jsBridge.handleMessage(message);
+                  } catch (e, stack) {
+                    AppLogger.e('Error in addJavaScriptHandler callback', error: e, stackTrace: stack);
+                    return '{"success":false,"data":"Dart Handler Error: $e"}';
                   }
-                  return null;
                 },
               );
             },

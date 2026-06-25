@@ -10,7 +10,10 @@ class MiniAppMarketPage extends ConsumerWidget {
   void _installZipApp(BuildContext context, WidgetRef ref, String appId) async {
     ToastUtils.showLoading('Installing...');
     try {
-      await ref.read(miniAppManagerProvider.notifier).installAppFromAsset(appId, 'assets/mock_miniapp.zip');
+      final assetPath = appId == 'test_app_123' 
+          ? 'assets/ai_hub.zip' 
+          : 'assets/mock_miniapp.zip';
+      await ref.read(miniAppManagerProvider.notifier).installAppFromAsset(appId, assetPath);
       ToastUtils.dismiss();
       ToastUtils.showSuccess('Installed Successfully!');
     } catch (e) {
@@ -31,6 +34,7 @@ class MiniAppMarketPage extends ConsumerWidget {
     // Mock available apps from server
     final availableApps = [
       {'id': 'test_app_123', 'name': 'AI Inspiration Hub', 'desc': 'Demo AI capabilities and storage.'},
+      {'id': 'game_app_456', 'name': 'Mini Game Mockup', 'desc': 'A fast-paced HTML5 mini game.'},
     ];
 
     return Scaffold(

@@ -17,7 +17,44 @@ class MiniAppManager extends _$MiniAppManager {
   List<MiniAppEntity> build() {
     // Start the local proxy server for WebView in the background
     MiniAppLocalServer.instance.start();
+    // Scan disk for installed apps asynchronously and update state
+    _initFromDisk();
     return [];
+  }
+
+  Future<void> _initFromDisk() async {
+    try {
+      final appDocDir = await getApplicationDocumentsDirectory();
+      final miniappsDir = Directory('${appDocDir.path}/miniapps');
+      if (!await miniappsDir.exists()) return;
+
+      final List<MiniAppEntity> loadedApps = [];
+      
+      // Basic scanning: Assuming directory structure miniapps/<appId>/<version>/
+      final appDirs = miniappsDir.listSync().whereType<Directory>();
+      for (final appDir in appDirs) {
+        final appId = appDir.uri.pathSegments[appDir.uri.pathSegments.length - 2];
+        final versionDirs = appDir.listSync().whereType<Directory>();
+        if (versionDirs.isNotEmpty) {
+          // Just pick the first version folder for simplicity in this demo
+          final versionDir = versionDirs.first;
+          final version = versionDir.uri.pathSegments[versionDir.uri.pathSegments.length - 2];
+          loadedApps.add(MiniAppEntity(
+            appId: appId,
+            name: 'App: $appId',
+            version: version,
+            localPath: versionDir.path,
+          ));
+        }
+      }
+      
+      if (loadedApps.isNotEmpty) {
+        state = loadedApps;
+        AppLogger.i('Loaded ${loadedApps.length} installed mini-apps from disk.');
+      }
+    } catch (e, stack) {
+      AppLogger.e('Failed to load installed apps from disk', error: e, stackTrace: stack);
+    }
   }
 
   /// Installs an app from a network URL (Production flow)

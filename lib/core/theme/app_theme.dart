@@ -33,6 +33,10 @@ class AppTheme {
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
+      // 抹平跨端UI差异的核心全局配置
+      visualDensity: VisualDensity.standard,
+      typography: Typography.material2021(platform: TargetPlatform.android),
+      platform: TargetPlatform.android, // 强制所有平台(包括Windows)表现得像Android
       colorScheme: ColorScheme.fromSeed(
         seedColor: Colors.teal,
         brightness: Brightness.light,
@@ -47,6 +51,10 @@ class AppTheme {
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
+      // 抹平跨端UI差异的核心全局配置
+      visualDensity: VisualDensity.standard,
+      typography: Typography.material2021(platform: TargetPlatform.android),
+      platform: TargetPlatform.android, // 强制所有平台(包括Windows)表现得像Android
       colorScheme: ColorScheme.fromSeed(
         seedColor: Colors.teal,
         brightness: Brightness.dark,
