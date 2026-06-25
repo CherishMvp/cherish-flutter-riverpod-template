@@ -9,11 +9,17 @@ import 'package:cherish_flutter_riverpod_template/app.dart';
 import 'package:cherish_flutter_riverpod_template/core/theme/app_theme.dart';
 import 'package:cherish_flutter_riverpod_template/core/utils/toast_utils.dart';
 import 'package:cherish_flutter_riverpod_template/core/utils/app_logger.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() async {
   // Run the app within a zoned guard to catch unhandled async errors
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
+    
+    if (!kIsWeb && (Platform.isWindows || Platform.isLinux)) {
+      sqfliteFfiInit();
+      databaseFactory = databaseFactoryFfi;
+    }
     
     // Catch Flutter UI and rendering errors
     FlutterError.onError = (FlutterErrorDetails details) {

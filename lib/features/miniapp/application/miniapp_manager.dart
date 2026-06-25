@@ -8,6 +8,7 @@ import '../../../core/utils/app_logger.dart';
 import '../../../core/miniapp/miniapp_local_server.dart';
 import '../domain/miniapp_entity.dart';
 import '../../../core/network/dio_client.dart';
+import '../../../core/db/database_helper.dart';
 
 part 'miniapp_manager.g.dart';
 
@@ -17,43 +18,20 @@ class MiniAppManager extends _$MiniAppManager {
   List<MiniAppEntity> build() {
     // Start the local proxy server for WebView in the background
     MiniAppLocalServer.instance.start();
-    // Scan disk for installed apps asynchronously and update state
-    _initFromDisk();
+    // Load from Database
+    _initFromDB();
     return [];
   }
 
-  Future<void> _initFromDisk() async {
+  Future<void> _initFromDB() async {
     try {
-      final appDocDir = await getApplicationDocumentsDirectory();
-      final miniappsDir = Directory('${appDocDir.path}/miniapps');
-      if (!await miniappsDir.exists()) return;
-
-      final List<MiniAppEntity> loadedApps = [];
-      
-      // Basic scanning: Assuming directory structure miniapps/<appId>/<version>/
-      final appDirs = miniappsDir.listSync().whereType<Directory>();
-      for (final appDir in appDirs) {
-        final appId = appDir.uri.pathSegments[appDir.uri.pathSegments.length - 2];
-        final versionDirs = appDir.listSync().whereType<Directory>();
-        if (versionDirs.isNotEmpty) {
-          // Just pick the first version folder for simplicity in this demo
-          final versionDir = versionDirs.first;
-          final version = versionDir.uri.pathSegments[versionDir.uri.pathSegments.length - 2];
-          loadedApps.add(MiniAppEntity(
-            appId: appId,
-            name: 'App: $appId',
-            version: version,
-            localPath: versionDir.path,
-          ));
-        }
-      }
-      
-      if (loadedApps.isNotEmpty) {
-        state = loadedApps;
-        AppLogger.i('Loaded ${loadedApps.length} installed mini-apps from disk.');
+      final rows = await DatabaseHelper.instance.getAllMiniApps();
+      if (rows.isNotEmpty) {
+        state = rows.map((r) => MiniAppEntity.fromJson(r)).toList();
+        AppLogger.i('Loaded ${rows.length} installed mini-apps from Database.');
       }
     } catch (e, stack) {
-      AppLogger.e('Failed to load installed apps from disk', error: e, stackTrace: stack);
+      AppLogger.e('Failed to load installed apps from DB', error: e, stackTrace: stack);
     }
   }
 
@@ -92,11 +70,11 @@ class MiniAppManager extends _$MiniAppManager {
   }
 
   /// Installs an app from a local asset zip file (For Development/Testing)
-  Future<MiniAppEntity> installAppFromAsset(String appId, String assetPath) async {
+  Future<MiniAppEntity> installAppFromAsset(String appId, String assetPath, {String version = '1.0.0'}) async {
     final byteData = await rootBundle.load(assetPath);
     final buffer = byteData.buffer.asUint8List();
     
-    return _extractAndSave(appId, buffer, 'Test App $appId', '1.0.0');
+    return _extractAndSave(appId, buffer, 'Test App $appId', version);
   }
 
   Future<MiniAppEntity> _extractAndSave(String appId, List<int> zipBytes, String name, String version) async {
@@ -126,9 +104,13 @@ class MiniAppManager extends _$MiniAppManager {
     final entity = MiniAppEntity(
       appId: appId,
       name: name,
-      version: version,
-      localPath: miniAppDir.path,
+      activeVersion: version,
+      installTime: DateTime.now().millisecondsSinceEpoch,
+      status: 1,
     );
+
+    // Persist to SQLite
+    await DatabaseHelper.instance.insertMiniApp(entity.toJson());
 
     state = [...state.where((e) => e.appId != appId), entity];
     return entity;
@@ -140,9 +122,11 @@ class MiniAppManager extends _$MiniAppManager {
     
     if (await miniAppDir.exists()) {
       await miniAppDir.delete(recursive: true);
-      AppLogger.d('Removed miniapp directory: ${miniAppDir.path}');
     }
-    
+
+    // Remove from DB
+    await DatabaseHelper.instance.deleteMiniApp(appId);
+
     state = state.where((e) => e.appId != appId).toList();
   }
 }

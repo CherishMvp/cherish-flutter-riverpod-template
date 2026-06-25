@@ -91,6 +91,9 @@ class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> wit
       );
     }
 
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    final indexUrl = 'http://127.0.0.1:${MiniAppLocalServer.instance.port}/miniapps/${widget.appId}/${currentApp.activeVersion}/index.html?t=$timestamp';
+
     return Scaffold(
       appBar: AppBar(
         title: Text(dynamicTitle ?? currentApp.name),
@@ -107,7 +110,7 @@ class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> wit
           InAppWebView(
             pullToRefreshController: pullToRefreshController,
             initialUrlRequest: URLRequest(
-              url: WebUri('http://127.0.0.1:${MiniAppLocalServer.instance.port}/miniapps/${widget.appId}/${currentApp.version}/index.html?t=${DateTime.now().millisecondsSinceEpoch}'),
+              url: WebUri(indexUrl),
             ),
             initialSettings: InAppWebViewSettings(
               javaScriptEnabled: true,

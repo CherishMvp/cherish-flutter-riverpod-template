@@ -16,6 +16,14 @@ class MockPathProviderPlatform extends Fake
 }
 
 void main() {
+  late ProviderContainer container;
+  
+  setUpAll(() {
+    // Initialize FFI for desktop/test environments
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  });
+
   setUp(() {
     PathProviderPlatform.instance = MockPathProviderPlatform();
   });
@@ -28,10 +36,11 @@ void main() {
     
     // Seed the state manually for testing
     final mockEntity = MiniAppEntity(
-      appId: 'test_app_123',
+      appId: 'test_app_1',
       name: 'Test App',
-      version: '1.0.0',
-      localPath: '${Directory.systemTemp.path}/miniapps/test_app_123',
+      activeVersion: '1.0.0',
+      installTime: 1620000000,
+      status: 1,
     );
     
     // ignore: invalid_use_of_visible_for_testing_member, invalid_use_of_protected_member

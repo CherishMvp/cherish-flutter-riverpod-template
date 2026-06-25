@@ -55,7 +55,7 @@ class CapsuleButton extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Version: ${appInfo?.version ?? "1.0.0"}'),
+                          Text('Version: ${appInfo?.activeVersion ?? "1.0.0"}'),
                           Text('App ID: ${appInfo?.appId ?? "unknown"}'),
                         ],
                       ),

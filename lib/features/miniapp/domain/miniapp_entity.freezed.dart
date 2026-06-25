@@ -22,8 +22,17 @@ MiniAppEntity _$MiniAppEntityFromJson(Map<String, dynamic> json) {
 mixin _$MiniAppEntity {
   String get appId => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
-  String get version => throw _privateConstructorUsedError;
-  String get localPath => throw _privateConstructorUsedError;
+  String? get description => throw _privateConstructorUsedError;
+  String? get iconUrl => throw _privateConstructorUsedError;
+  @JsonKey(name: 'active_version')
+  String get activeVersion => throw _privateConstructorUsedError;
+  int get status => throw _privateConstructorUsedError;
+  @JsonKey(name: 'install_time')
+  int get installTime => throw _privateConstructorUsedError;
+  @JsonKey(name: 'last_used_time')
+  int? get lastUsedTime => throw _privateConstructorUsedError;
+  @JsonKey(name: 'extra_config')
+  String? get extraConfig => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -37,7 +46,16 @@ abstract class $MiniAppEntityCopyWith<$Res> {
           MiniAppEntity value, $Res Function(MiniAppEntity) then) =
       _$MiniAppEntityCopyWithImpl<$Res, MiniAppEntity>;
   @useResult
-  $Res call({String appId, String name, String version, String localPath});
+  $Res call(
+      {String appId,
+      String name,
+      String? description,
+      String? iconUrl,
+      @JsonKey(name: 'active_version') String activeVersion,
+      int status,
+      @JsonKey(name: 'install_time') int installTime,
+      @JsonKey(name: 'last_used_time') int? lastUsedTime,
+      @JsonKey(name: 'extra_config') String? extraConfig});
 }
 
 /// @nodoc
@@ -55,8 +73,13 @@ class _$MiniAppEntityCopyWithImpl<$Res, $Val extends MiniAppEntity>
   $Res call({
     Object? appId = null,
     Object? name = null,
-    Object? version = null,
-    Object? localPath = null,
+    Object? description = freezed,
+    Object? iconUrl = freezed,
+    Object? activeVersion = null,
+    Object? status = null,
+    Object? installTime = null,
+    Object? lastUsedTime = freezed,
+    Object? extraConfig = freezed,
   }) {
     return _then(_value.copyWith(
       appId: null == appId
@@ -67,14 +90,34 @@ class _$MiniAppEntityCopyWithImpl<$Res, $Val extends MiniAppEntity>
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
-      version: null == version
-          ? _value.version
-          : version // ignore: cast_nullable_to_non_nullable
+      description: freezed == description
+          ? _value.description
+          : description // ignore: cast_nullable_to_non_nullable
+              as String?,
+      iconUrl: freezed == iconUrl
+          ? _value.iconUrl
+          : iconUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
+      activeVersion: null == activeVersion
+          ? _value.activeVersion
+          : activeVersion // ignore: cast_nullable_to_non_nullable
               as String,
-      localPath: null == localPath
-          ? _value.localPath
-          : localPath // ignore: cast_nullable_to_non_nullable
-              as String,
+      status: null == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as int,
+      installTime: null == installTime
+          ? _value.installTime
+          : installTime // ignore: cast_nullable_to_non_nullable
+              as int,
+      lastUsedTime: freezed == lastUsedTime
+          ? _value.lastUsedTime
+          : lastUsedTime // ignore: cast_nullable_to_non_nullable
+              as int?,
+      extraConfig: freezed == extraConfig
+          ? _value.extraConfig
+          : extraConfig // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -87,7 +130,16 @@ abstract class _$$MiniAppEntityImplCopyWith<$Res>
       __$$MiniAppEntityImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({String appId, String name, String version, String localPath});
+  $Res call(
+      {String appId,
+      String name,
+      String? description,
+      String? iconUrl,
+      @JsonKey(name: 'active_version') String activeVersion,
+      int status,
+      @JsonKey(name: 'install_time') int installTime,
+      @JsonKey(name: 'last_used_time') int? lastUsedTime,
+      @JsonKey(name: 'extra_config') String? extraConfig});
 }
 
 /// @nodoc
@@ -103,8 +155,13 @@ class __$$MiniAppEntityImplCopyWithImpl<$Res>
   $Res call({
     Object? appId = null,
     Object? name = null,
-    Object? version = null,
-    Object? localPath = null,
+    Object? description = freezed,
+    Object? iconUrl = freezed,
+    Object? activeVersion = null,
+    Object? status = null,
+    Object? installTime = null,
+    Object? lastUsedTime = freezed,
+    Object? extraConfig = freezed,
   }) {
     return _then(_$MiniAppEntityImpl(
       appId: null == appId
@@ -115,14 +172,34 @@ class __$$MiniAppEntityImplCopyWithImpl<$Res>
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
               as String,
-      version: null == version
-          ? _value.version
-          : version // ignore: cast_nullable_to_non_nullable
+      description: freezed == description
+          ? _value.description
+          : description // ignore: cast_nullable_to_non_nullable
+              as String?,
+      iconUrl: freezed == iconUrl
+          ? _value.iconUrl
+          : iconUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
+      activeVersion: null == activeVersion
+          ? _value.activeVersion
+          : activeVersion // ignore: cast_nullable_to_non_nullable
               as String,
-      localPath: null == localPath
-          ? _value.localPath
-          : localPath // ignore: cast_nullable_to_non_nullable
-              as String,
+      status: null == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as int,
+      installTime: null == installTime
+          ? _value.installTime
+          : installTime // ignore: cast_nullable_to_non_nullable
+              as int,
+      lastUsedTime: freezed == lastUsedTime
+          ? _value.lastUsedTime
+          : lastUsedTime // ignore: cast_nullable_to_non_nullable
+              as int?,
+      extraConfig: freezed == extraConfig
+          ? _value.extraConfig
+          : extraConfig // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -133,8 +210,13 @@ class _$MiniAppEntityImpl implements _MiniAppEntity {
   const _$MiniAppEntityImpl(
       {required this.appId,
       required this.name,
-      required this.version,
-      required this.localPath});
+      this.description,
+      this.iconUrl,
+      @JsonKey(name: 'active_version') required this.activeVersion,
+      this.status = 1,
+      @JsonKey(name: 'install_time') required this.installTime,
+      @JsonKey(name: 'last_used_time') this.lastUsedTime,
+      @JsonKey(name: 'extra_config') this.extraConfig});
 
   factory _$MiniAppEntityImpl.fromJson(Map<String, dynamic> json) =>
       _$$MiniAppEntityImplFromJson(json);
@@ -144,13 +226,28 @@ class _$MiniAppEntityImpl implements _MiniAppEntity {
   @override
   final String name;
   @override
-  final String version;
+  final String? description;
   @override
-  final String localPath;
+  final String? iconUrl;
+  @override
+  @JsonKey(name: 'active_version')
+  final String activeVersion;
+  @override
+  @JsonKey()
+  final int status;
+  @override
+  @JsonKey(name: 'install_time')
+  final int installTime;
+  @override
+  @JsonKey(name: 'last_used_time')
+  final int? lastUsedTime;
+  @override
+  @JsonKey(name: 'extra_config')
+  final String? extraConfig;
 
   @override
   String toString() {
-    return 'MiniAppEntity(appId: $appId, name: $name, version: $version, localPath: $localPath)';
+    return 'MiniAppEntity(appId: $appId, name: $name, description: $description, iconUrl: $iconUrl, activeVersion: $activeVersion, status: $status, installTime: $installTime, lastUsedTime: $lastUsedTime, extraConfig: $extraConfig)';
   }
 
   @override
@@ -160,14 +257,24 @@ class _$MiniAppEntityImpl implements _MiniAppEntity {
             other is _$MiniAppEntityImpl &&
             (identical(other.appId, appId) || other.appId == appId) &&
             (identical(other.name, name) || other.name == name) &&
-            (identical(other.version, version) || other.version == version) &&
-            (identical(other.localPath, localPath) ||
-                other.localPath == localPath));
+            (identical(other.description, description) ||
+                other.description == description) &&
+            (identical(other.iconUrl, iconUrl) || other.iconUrl == iconUrl) &&
+            (identical(other.activeVersion, activeVersion) ||
+                other.activeVersion == activeVersion) &&
+            (identical(other.status, status) || other.status == status) &&
+            (identical(other.installTime, installTime) ||
+                other.installTime == installTime) &&
+            (identical(other.lastUsedTime, lastUsedTime) ||
+                other.lastUsedTime == lastUsedTime) &&
+            (identical(other.extraConfig, extraConfig) ||
+                other.extraConfig == extraConfig));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, appId, name, version, localPath);
+  int get hashCode => Object.hash(runtimeType, appId, name, description,
+      iconUrl, activeVersion, status, installTime, lastUsedTime, extraConfig);
 
   @JsonKey(ignore: true)
   @override
@@ -185,10 +292,16 @@ class _$MiniAppEntityImpl implements _MiniAppEntity {
 
 abstract class _MiniAppEntity implements MiniAppEntity {
   const factory _MiniAppEntity(
-      {required final String appId,
-      required final String name,
-      required final String version,
-      required final String localPath}) = _$MiniAppEntityImpl;
+          {required final String appId,
+          required final String name,
+          final String? description,
+          final String? iconUrl,
+          @JsonKey(name: 'active_version') required final String activeVersion,
+          final int status,
+          @JsonKey(name: 'install_time') required final int installTime,
+          @JsonKey(name: 'last_used_time') final int? lastUsedTime,
+          @JsonKey(name: 'extra_config') final String? extraConfig}) =
+      _$MiniAppEntityImpl;
 
   factory _MiniAppEntity.fromJson(Map<String, dynamic> json) =
       _$MiniAppEntityImpl.fromJson;
@@ -198,9 +311,23 @@ abstract class _MiniAppEntity implements MiniAppEntity {
   @override
   String get name;
   @override
-  String get version;
+  String? get description;
   @override
-  String get localPath;
+  String? get iconUrl;
+  @override
+  @JsonKey(name: 'active_version')
+  String get activeVersion;
+  @override
+  int get status;
+  @override
+  @JsonKey(name: 'install_time')
+  int get installTime;
+  @override
+  @JsonKey(name: 'last_used_time')
+  int? get lastUsedTime;
+  @override
+  @JsonKey(name: 'extra_config')
+  String? get extraConfig;
   @override
   @JsonKey(ignore: true)
   _$$MiniAppEntityImplCopyWith<_$MiniAppEntityImpl> get copyWith =>

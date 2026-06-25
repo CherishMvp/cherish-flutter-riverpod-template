@@ -13,9 +13,13 @@ const badges = [
   { id: 6, icon: '🛡️', name: 'Guardian', desc: 'Reported a bug successfully.' },
   { id: 7, icon: '🎯', name: 'Sharpshooter', desc: 'Completed all daily tasks flawlessly.' },
   { id: 8, icon: '👑', name: 'King', desc: 'Topped the leaderboard.' },
+  { id: 9, icon: '🎉', name: 'OTA Updated!', desc: 'This app was seamlessly updated hot over-the-air!' },
 ];
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
+  <div style="text-align: center; margin-bottom: 20px; color: #bbdefb; font-size: 14px; font-weight: bold;">
+    💎 Mini-App v1.0.2 (Ultimate OTA Update - BLUE THEME)
+  </div>
   <div class="badge-grid" id="grid">
     ${badges.map(b => `
       <div class="badge-card" data-id="${b.id}">
