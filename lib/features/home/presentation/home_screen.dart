@@ -6,6 +6,7 @@ import 'package:cherish_flutter_riverpod_template/core/utils/toast_utils.dart';
 import 'package:cherish_flutter_riverpod_template/core/network/dio_client.dart';
 import 'package:cherish_flutter_riverpod_template/core/exceptions/api_exception.dart';
 import 'package:dio/dio.dart';
+import 'package:go_router/go_router.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -19,12 +20,16 @@ class HomeScreen extends ConsumerWidget {
   void _simulateSuccessfulApiCall(WidgetRef ref) async {
     ToastUtils.showLoading('Fetching mock API...');
     try {
-      final response = await ref.read(dioProvider).get(
-        'https://jsonplaceholder.typicode.com/posts/1',
-        options: Options(headers: {'requiresAuth': false}),
-      );
+      final response = await ref
+          .read(dioProvider)
+          .get(
+            'https://jsonplaceholder.typicode.com/posts/1',
+            options: Options(headers: {'requiresAuth': false}),
+          );
       ToastUtils.dismiss();
-      ToastUtils.showSuccess('Fetched: ${response.data['title'].toString().substring(0, 15)}...');
+      ToastUtils.showSuccess(
+        'Fetched: ${response.data['title'].toString().substring(0, 15)}...',
+      );
     } catch (e) {
       ToastUtils.dismiss();
       ToastUtils.showError(e.toString());
@@ -66,79 +71,118 @@ class HomeScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Card(
-              elevation: 2,
-              child: Padding(
-                padding: const EdgeInsets.all(20.0),
-                child: Column(
-                  children: [
-                    const CircleAvatar(
-                      radius: 40,
-                      backgroundColor: Colors.teal,
-                      child: Icon(Icons.person, size: 50, color: Colors.white),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      user?.username ?? 'Anonymous',
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      user?.email ?? 'no-email@cherish.com',
-                      style: const TextStyle(color: Colors.grey),
-                    ),
-                  ],
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Card(
+                elevation: 2,
+                child: Padding(
+                  padding: const EdgeInsets.all(20.0),
+                  child: Column(
+                    children: [
+                      const CircleAvatar(
+                        radius: 40,
+                        backgroundColor: Colors.teal,
+                        child: Icon(
+                          Icons.person,
+                          size: 50,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        user?.username ?? 'Anonymous',
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        user?.email ?? 'no-email@cherish.com',
+                        style: const TextStyle(color: Colors.grey),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'Theme Modes',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            SegmentedButton<ThemeMode>(
-              segments: const [
-                ButtonSegment(value: ThemeMode.system, icon: Icon(Icons.brightness_auto), label: Text('System')),
-                ButtonSegment(value: ThemeMode.light, icon: Icon(Icons.light_mode), label: Text('Light')),
-                ButtonSegment(value: ThemeMode.dark, icon: Icon(Icons.dark_mode), label: Text('Dark')),
-              ],
-              selected: {themeMode},
-              onSelectionChanged: (newSelection) {
-                ref.read(themeModeNotifierProvider.notifier).setThemeMode(newSelection.first);
-              },
-            ),
-            const SizedBox(height: 32),
-            const Text(
-              'Http Client (Dio) Demo',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton.icon(
-              icon: const Icon(Icons.check_circle_outline),
-              label: const Text('Simulate Successful API Request'),
-              onPressed: () => _simulateSuccessfulApiCall(ref),
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 14),
+              const SizedBox(height: 24),
+              const Text(
+                'Theme Modes',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              icon: const Icon(Icons.error_outline),
-              label: const Text('Simulate 404 API Error Mapping'),
-              onPressed: () => _simulateFailedApiCall(ref),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.red,
-                side: const BorderSide(color: Colors.red),
-                padding: const EdgeInsets.symmetric(vertical: 14),
+              const SizedBox(height: 8),
+              SegmentedButton<ThemeMode>(
+                segments: const [
+                  ButtonSegment(
+                    value: ThemeMode.system,
+                    icon: Icon(Icons.brightness_auto),
+                    label: Text('System'),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.light,
+                    icon: Icon(Icons.light_mode),
+                    label: Text('Light'),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.dark,
+                    icon: Icon(Icons.dark_mode),
+                    label: Text('Dark'),
+                  ),
+                ],
+                selected: {themeMode},
+                onSelectionChanged: (newSelection) {
+                  ref
+                      .read(themeModeNotifierProvider.notifier)
+                      .setThemeMode(newSelection.first);
+                },
               ),
-            ),
-          ],
+              const SizedBox(height: 32),
+              const Text(
+                'Http Client (Dio) Demo',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton.icon(
+                icon: const Icon(Icons.check_circle_outline),
+                label: const Text('Simulate Successful API Request'),
+                onPressed: () => _simulateSuccessfulApiCall(ref),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.error_outline),
+                label: const Text('Simulate 404 API Error Mapping'),
+                onPressed: () => _simulateFailedApiCall(ref),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.red,
+                  side: const BorderSide(color: Colors.red),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+              ),
+              const SizedBox(height: 32),
+              const Text(
+                'Mini-App Testing',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton.icon(
+                icon: const Icon(Icons.apps),
+                label: const Text('Open Test Mini-App'),
+                onPressed: () => context.push('/miniapp/test_app_123'),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  backgroundColor: Colors.indigo,
+                  foregroundColor: Colors.white,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
