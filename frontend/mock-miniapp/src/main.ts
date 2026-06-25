@@ -1,16 +1,27 @@
-import { request } from '@cherish/miniapp-sdk';
+import { request, setNavigationBarTitle } from '@cherish/miniapp-sdk';
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   <div style="font-family: system-ui, sans-serif; padding: 20px;">
     <h2>Vite + TS MiniApp</h2>
     <p>Using the local NPM SDK</p>
-    <button id="btnFetch" style="padding: 10px 20px; font-size: 16px; border-radius: 8px; border: none; background: #007aff; color: white; cursor: pointer;">Fetch Github API via SDK</button>
+    <button id="btnFetch" style="padding: 10px 20px; font-size: 16px; border-radius: 8px; border: none; background: #007aff; color: white; cursor: pointer; margin-bottom: 10px; width: 100%;">Fetch Data</button>
+    <button id="btnTitle" style="padding: 10px 20px; font-size: 16px; border-radius: 8px; border: none; background: #34c759; color: white; cursor: pointer; width: 100%;">Change Native Title</button>
     <pre id="result" style="background: #eee; padding: 10px; margin-top: 10px; border-radius: 4px; overflow-x: auto;">Waiting...</pre>
   </div>
 `;
 
 const btn = document.getElementById('btnFetch')!;
+const btnTitle = document.getElementById('btnTitle')!;
 const result = document.getElementById('result')!;
+
+btnTitle.addEventListener('click', async () => {
+  try {
+    await setNavigationBarTitle('New Title ' + new Date().getSeconds());
+    result.innerText = 'Title changed successfully!';
+  } catch (error: any) {
+    result.innerText = 'Title Error: ' + error.message;
+  }
+});
 
 btn.addEventListener('click', async () => {
   result.innerText = 'Loading...';

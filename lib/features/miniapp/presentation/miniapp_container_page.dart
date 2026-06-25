@@ -21,13 +21,28 @@ class MiniAppContainerPage extends ConsumerStatefulWidget {
 class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> with WidgetsBindingObserver {
   InAppWebViewController? webViewController;
   late final MiniAppJSBridge _jsBridge;
+  late PullToRefreshController pullToRefreshController;
+  String? dynamicTitle;
 
   @override
   void initState() {
     super.initState();
     AppLogger.i('🚀 [Lifecycle] MiniApp [${widget.appId}] Launching...');
     WidgetsBinding.instance.addObserver(this);
-    _jsBridge = MiniAppJSBridge(ref.read(dioProvider));
+    _jsBridge = MiniAppJSBridge(ref.read(dioProvider), onSetTitle: (title) {
+      if (mounted) {
+        setState(() {
+          dynamicTitle = title;
+        });
+      }
+    });
+
+    pullToRefreshController = PullToRefreshController(
+      settings: PullToRefreshSettings(color: Colors.blue),
+      onRefresh: () async {
+        webViewController?.reload();
+      },
+    );
   }
 
   @override
@@ -72,9 +87,20 @@ class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> wit
     }
 
     return Scaffold(
+      appBar: AppBar(
+        title: Text(dynamicTitle ?? currentApp.name),
+        actions: [
+          CapsuleButton(
+            appInfo: currentApp,
+            webViewController: webViewController,
+          ),
+          const SizedBox(width: 10),
+        ],
+      ),
       body: Stack(
         children: [
           InAppWebView(
+            pullToRefreshController: pullToRefreshController,
             initialUrlRequest: URLRequest(
               url: WebUri('http://127.0.0.1:${MiniAppLocalServer.instance.port}/miniapps/${widget.appId}/${currentApp.version}/index.html'),
             ),
@@ -100,6 +126,9 @@ class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> wit
                 },
               );
             },
+            onLoadStop: (controller, url) async {
+              pullToRefreshController.endRefreshing();
+            },
             onConsoleMessage: (controller, consoleMessage) {
               AppLogger.d('JS Console: ${consoleMessage.message}');
             },
@@ -109,16 +138,8 @@ class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> wit
             top: MediaQuery.of(context).padding.top + 10,
             right: 15,
             child: CapsuleButton(
-              onMoreTap: () {
-                AppLogger.d('More tapped');
-              },
-              onCloseTap: () {
-                if (context.canPop()) {
-                  context.pop();
-                } else {
-                  context.go('/');
-                }
-              },
+              appInfo: currentApp,
+              webViewController: webViewController,
             ),
           ),
         ],

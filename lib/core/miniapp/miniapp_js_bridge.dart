@@ -8,12 +8,22 @@ typedef JSBridgeHandler = Future<dynamic> Function(Map<String, dynamic> params);
 class MiniAppJSBridge {
   final Map<String, JSBridgeHandler> _handlers = {};
   final Dio dio;
+  final void Function(String)? onSetTitle;
 
-  MiniAppJSBridge(this.dio) {
+  MiniAppJSBridge(this.dio, {this.onSetTitle}) {
     // Register base handlers
     registerHandler('ping', (params) async {
       AppLogger.d('JSBridge Ping received with params: $params');
       return {'result': 'pong', 'timestamp': DateTime.now().millisecondsSinceEpoch};
+    });
+
+    registerHandler('setNavigationBarTitle', (params) async {
+      final title = params['title'] as String?;
+      if (title != null && onSetTitle != null) {
+        onSetTitle!(title);
+        return {'success': true};
+      }
+      return {'success': false, 'error': 'Title not provided or callback missing'};
     });
 
     registerHandler('getSystemInfo', (params) async {

@@ -83,7 +83,35 @@ export function getSystemInfo(): Promise<any> {
     });
 }
 
+/**
+ * 动态修改原生的顶部导航栏标题
+ * @param title 新标题
+ */
+export function setNavigationBarTitle(title: string): Promise<any> {
+    return new Promise((resolve, reject) => {
+        if (!(window as any).flutter_inappwebview) return reject("不在容器内");
+        const callbackId = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        
+        (window as any)[callbackId] = function(res: JSBridgeResponse) {
+            delete (window as any)[callbackId];
+            if (res.success) resolve(res.data); else reject(res.data);
+        };
+        
+        (window as any).flutter_inappwebview.callHandler('JSBridge', JSON.stringify({
+            method: 'setNavigationBarTitle',
+            params: { title },
+            callbackId: callbackId
+        })).then((r: string) => {
+            const res = typeof r === 'string' ? JSON.parse(r) : r;
+            if (res && res.callbackId) {
+                (window as any)[res.callbackId](res);
+            }
+        });
+    });
+}
+
 export default {
     request,
-    getSystemInfo
+    getSystemInfo,
+    setNavigationBarTitle
 };
