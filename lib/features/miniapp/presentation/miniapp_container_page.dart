@@ -18,14 +18,32 @@ class MiniAppContainerPage extends ConsumerStatefulWidget {
   ConsumerState<MiniAppContainerPage> createState() => _MiniAppContainerPageState();
 }
 
-class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> {
+class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> with WidgetsBindingObserver {
   InAppWebViewController? webViewController;
   late final MiniAppJSBridge _jsBridge;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _jsBridge = MiniAppJSBridge(ref.read(dioProvider));
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      AppLogger.d('Host entered background, notifying JS');
+      webViewController?.evaluateJavascript(source: "window.dispatchEvent(new Event('appEnterBackground'));");
+    } else if (state == AppLifecycleState.resumed) {
+      AppLogger.d('Host entered foreground, notifying JS');
+      webViewController?.evaluateJavascript(source: "window.dispatchEvent(new Event('appEnterForeground'));");
+    }
   }
 
   @override
