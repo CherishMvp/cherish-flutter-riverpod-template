@@ -12,9 +12,14 @@ class MiniAppMarketPage extends ConsumerWidget {
   void _installZipApp(BuildContext context, WidgetRef ref, String appId) async {
     ref.read(installingAppProvider.notifier).state = appId;
     try {
-      final assetPath = appId == 'test_app_123'
-          ? 'assets/ai_hub.zip'
-          : 'assets/mock_miniapp.zip';
+      String assetPath;
+      if (appId == 'test_app_123') {
+        assetPath = 'assets/ai_hub.zip';
+      } else if (appId == 'lucky_draw_789') {
+        assetPath = 'assets/lucky_draw.zip';
+      } else {
+        assetPath = 'assets/mock_miniapp.zip';
+      }
 
       await Future.delayed(const Duration(seconds: 5));
 
@@ -50,6 +55,11 @@ class MiniAppMarketPage extends ConsumerWidget {
         'id': 'game_app_456',
         'name': 'Mini Game Mockup',
         'desc': 'A fast-paced HTML5 mini game.',
+      },
+      {
+        'id': 'lucky_draw_789',
+        'name': 'Lucky Draw',
+        'desc': 'Spin the wheel and test your luck!',
       },
     ];
 
