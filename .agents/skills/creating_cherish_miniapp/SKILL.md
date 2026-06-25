@@ -26,9 +26,15 @@ The Flutter `MiniAppLocalServer` serves files from nested directories. You MUST 
 1. In `package.json`, add the local SDK: `"@cherish/miniapp-sdk": "file:../cherish-miniapp-sdk"`.
 2. Run `npm install`.
 
-## 4. Development & JSBridge
-1. Develop the UI according to requirements.
-2. In the main entry file, initialize the native title:
+## 4. UI & Styling Requirements
+1. **CRITICAL**: You MUST add the following global CSS rule to eliminate the cheap-looking mobile tap highlight shadow on buttons and items:
+   ```css
+   * {
+     -webkit-tap-highlight-color: transparent;
+   }
+   ```
+2. Develop the UI according to requirements using the chosen component framework.
+3. In the main entry file, initialize the native title:
    \`\`\`typescript
    import { setNavigationBarTitle } from '@cherish/miniapp-sdk';
    setNavigationBarTitle('Your App Title');
