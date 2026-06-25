@@ -75,10 +75,16 @@ grid.addEventListener('click', (e) => {
     detailIcon.style.transition = 'none';
     detailIcon.style.opacity = '1';
 
+    // *** CRITICAL: Force DOM Reflow so the browser actually applies the inverted transform ***
+    detailIcon.getBoundingClientRect();
+
+    // Hide original icon to prevent ghosting
+    sourceIcon.style.opacity = '0';
+
     // 4. Play: Animate to natural state
     requestAnimationFrame(() => {
       detailIcon.style.transition = 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
-      detailIcon.style.transform = '';
+      detailIcon.style.transform = 'translate(0px, 0px) scale(1, 1)';
       detailView.classList.remove('animating');
       detailView.classList.add('active'); // start fade in for background
     });
@@ -107,6 +113,7 @@ closeBtn.addEventListener('click', () => {
     hideDetail();
     detailIcon.style.transition = 'none';
     detailIcon.style.transform = '';
+    sourceIcon.style.opacity = '1'; // Show original grid icon again
     currentActiveId = null;
   }, 400); // Wait for animation to finish
 });
