@@ -9,7 +9,8 @@ When asked to create a new Mini-App for the Cherish framework, you MUST follow t
 
 ## 1. Scaffold the Frontend
 1. Navigate to the `frontend/` directory.
-2. Create the project: `npx -y create-vite@latest <app-name> --template vanilla-ts` (or vue/react if requested).
+2. Create the project: `npx -y create-vite@latest <app-name> --template vue-ts` (or `react-ts` if requested).
+   > **CRITICAL RULE**: You MUST use a component-based modular framework (like Vue or React). Do NOT use `vanilla-ts` with `innerHTML` string injections. Engineering and maintainability are mandatory. Build the UI using proper components (.vue or .tsx files).
 
 ## 2. CRITICAL: Configure Asset Paths (Prevent 404s)
 The Flutter `MiniAppLocalServer` serves files from nested directories. You MUST configure the frontend to use relative paths.
