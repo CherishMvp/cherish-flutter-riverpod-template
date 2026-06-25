@@ -107,7 +107,7 @@ class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> wit
           InAppWebView(
             pullToRefreshController: pullToRefreshController,
             initialUrlRequest: URLRequest(
-              url: WebUri('http://127.0.0.1:${MiniAppLocalServer.instance.port}/miniapps/${widget.appId}/${currentApp.version}/index.html'),
+              url: WebUri('http://127.0.0.1:${MiniAppLocalServer.instance.port}/miniapps/${widget.appId}/${currentApp.version}/index.html?t=${DateTime.now().millisecondsSinceEpoch}'),
             ),
             initialSettings: InAppWebViewSettings(
               javaScriptEnabled: true,

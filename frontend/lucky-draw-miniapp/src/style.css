@@ -23,6 +23,10 @@ body {
   overflow: hidden;
 }
 
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
 #app {
   width: 100%;
   display: flex;

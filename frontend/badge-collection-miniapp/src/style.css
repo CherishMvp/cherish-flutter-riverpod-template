@@ -10,6 +10,10 @@ body {
   overflow-x: hidden;
 }
 
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
 #app {
   padding: 20px;
 }
