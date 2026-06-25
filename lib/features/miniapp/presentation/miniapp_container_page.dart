@@ -109,6 +109,7 @@ class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> wit
               transparentBackground: true,
               allowFileAccessFromFileURLs: true,
               allowUniversalAccessFromFileURLs: true,
+              overScrollMode: OverScrollMode.ALWAYS,
             ),
             onWebViewCreated: (controller) {
               webViewController = controller;
@@ -132,15 +133,6 @@ class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> wit
             onConsoleMessage: (controller, consoleMessage) {
               AppLogger.d('JS Console: ${consoleMessage.message}');
             },
-          ),
-          
-          Positioned(
-            top: MediaQuery.of(context).padding.top + 10,
-            right: 15,
-            child: CapsuleButton(
-              appInfo: currentApp,
-              webViewController: webViewController,
-            ),
           ),
         ],
       ),
