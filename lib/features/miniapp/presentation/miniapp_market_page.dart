@@ -15,6 +15,9 @@ class MiniAppMarketPage extends ConsumerWidget {
       final assetPath = appId == 'test_app_123'
           ? 'assets/ai_hub.zip'
           : 'assets/mock_miniapp.zip';
+
+      await Future.delayed(const Duration(seconds: 5));
+
       await ref
           .read(miniAppManagerProvider.notifier)
           .installAppFromAsset(appId, assetPath);

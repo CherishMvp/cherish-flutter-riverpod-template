@@ -32,8 +32,8 @@ btn.addEventListener('click', async () => {
       url: 'https://jsonplaceholder.typicode.com/todos/1',
       method: 'GET'
     });
-    result.innerText = JSON.stringify(res, null, 2);
+    result.innerText = 'JSBridge Success!\n' + JSON.stringify(res, null, 2);
   } catch (error: any) {
-    result.innerText = 'Error: ' + error.message;
+    result.innerText = 'Result Error: ' + error.message;
   }
 });
