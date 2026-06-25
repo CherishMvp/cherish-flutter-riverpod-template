@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -26,7 +27,9 @@ class ThemeModeNotifier extends _$ThemeModeNotifier {
 
 @riverpod
 SharedPreferences sharedPreferences(SharedPreferencesRef ref) {
-  throw UnimplementedError('sharedPreferencesProvider must be overridden in main.dart');
+  throw UnimplementedError(
+    'sharedPreferencesProvider must be overridden in main.dart',
+  );
 }
 
 class AppTheme {
@@ -35,16 +38,13 @@ class AppTheme {
       useMaterial3: true,
       // 抹平跨端UI差异的核心全局配置
       visualDensity: VisualDensity.standard,
-      typography: Typography.material2021(platform: TargetPlatform.android),
-      platform: TargetPlatform.android, // 强制所有平台(包括Windows)表现得像Android
+      typography: Typography.material2021(platform: _getAdaptivePlatform()),
+      platform: _getAdaptivePlatform(), // 移动端保持原生，桌面/Web端伪装成Android
       colorScheme: ColorScheme.fromSeed(
         seedColor: Colors.teal,
         brightness: Brightness.light,
       ),
-      appBarTheme: const AppBarTheme(
-        centerTitle: true,
-        elevation: 0,
-      ),
+      appBarTheme: const AppBarTheme(centerTitle: true, elevation: 0),
     );
   }
 
@@ -53,16 +53,24 @@ class AppTheme {
       useMaterial3: true,
       // 抹平跨端UI差异的核心全局配置
       visualDensity: VisualDensity.standard,
-      typography: Typography.material2021(platform: TargetPlatform.android),
-      platform: TargetPlatform.android, // 强制所有平台(包括Windows)表现得像Android
+      typography: Typography.material2021(platform: _getAdaptivePlatform()),
+      platform: _getAdaptivePlatform(), // 移动端保持原生，桌面/Web端伪装成Android
       colorScheme: ColorScheme.fromSeed(
         seedColor: Colors.teal,
         brightness: Brightness.dark,
       ),
-      appBarTheme: const AppBarTheme(
-        centerTitle: true,
-        elevation: 0,
-      ),
+      appBarTheme: const AppBarTheme(centerTitle: true, elevation: 0),
     );
+  }
+
+  static TargetPlatform _getAdaptivePlatform() {
+    if (kIsWeb) return TargetPlatform.android;
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.iOS:
+      case TargetPlatform.android:
+        return defaultTargetPlatform; // 手机端保持原生行为
+      default:
+        return TargetPlatform.android; // Windows/Mac等桌面端伪装成 Android
+    }
   }
 }
