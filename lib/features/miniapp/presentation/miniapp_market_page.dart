@@ -4,20 +4,24 @@ import 'package:go_router/go_router.dart';
 import '../../../core/utils/toast_utils.dart';
 import '../application/miniapp_manager.dart';
 
+final installingAppProvider = StateProvider<String?>((ref) => null);
+
 class MiniAppMarketPage extends ConsumerWidget {
   const MiniAppMarketPage({super.key});
 
   void _installZipApp(BuildContext context, WidgetRef ref, String appId) async {
-    ToastUtils.showLoading('Installing...');
+    ref.read(installingAppProvider.notifier).state = appId;
     try {
-      final assetPath = appId == 'test_app_123' 
-          ? 'assets/ai_hub.zip' 
+      final assetPath = appId == 'test_app_123'
+          ? 'assets/ai_hub.zip'
           : 'assets/mock_miniapp.zip';
-      await ref.read(miniAppManagerProvider.notifier).installAppFromAsset(appId, assetPath);
-      ToastUtils.dismiss();
+      await ref
+          .read(miniAppManagerProvider.notifier)
+          .installAppFromAsset(appId, assetPath);
+      ref.read(installingAppProvider.notifier).state = null;
       ToastUtils.showSuccess('Installed Successfully!');
     } catch (e) {
-      ToastUtils.dismiss();
+      ref.read(installingAppProvider.notifier).state = null;
       ToastUtils.showError(e.toString());
     }
   }
@@ -30,24 +34,31 @@ class MiniAppMarketPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final installedApps = ref.watch(miniAppManagerProvider);
-    
+    final installingAppId = ref.watch(installingAppProvider);
+
     // Mock available apps from server
     final availableApps = [
-      {'id': 'test_app_123', 'name': 'AI Inspiration Hub', 'desc': 'Demo AI capabilities and storage.'},
-      {'id': 'game_app_456', 'name': 'Mini Game Mockup', 'desc': 'A fast-paced HTML5 mini game.'},
+      {
+        'id': 'test_app_123',
+        'name': 'AI Inspiration Hub',
+        'desc': 'Demo AI capabilities and storage.',
+      },
+      {
+        'id': 'game_app_456',
+        'name': 'Mini Game Mockup',
+        'desc': 'A fast-paced HTML5 mini game.',
+      },
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mini-App Market'),
-      ),
+      appBar: AppBar(title: const Text('Mini-App Market')),
       body: ListView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: availableApps.length,
         itemBuilder: (context, index) {
           final appInfo = availableApps[index];
           final appId = appInfo['id']!;
-          
+
           final isInstalled = installedApps.any((app) => app.appId == appId);
 
           return Card(
@@ -64,7 +75,10 @@ class MiniAppMarketPage extends ConsumerWidget {
                 ),
                 child: const Icon(Icons.extension, size: 30),
               ),
-              title: Text(appInfo['name']!, style: const TextStyle(fontWeight: FontWeight.bold)),
+              title: Text(
+                appInfo['name']!,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               subtitle: Padding(
                 padding: const EdgeInsets.only(top: 8.0),
                 child: Text(appInfo['desc']!),
@@ -84,12 +98,24 @@ class MiniAppMarketPage extends ConsumerWidget {
                       ],
                     )
                   : ElevatedButton.icon(
-                      icon: const Icon(Icons.download),
-                      label: const Text('Install'),
-                      onPressed: () => _installZipApp(context, ref, appId),
+                      icon: installingAppId == appId
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.download),
+                      label: Text(
+                        installingAppId == appId ? 'Installing...' : 'Install',
+                      ),
+                      onPressed: installingAppId != null
+                          ? null
+                          : () => _installZipApp(context, ref, appId),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Theme.of(context).colorScheme.primary,
-                        foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                        foregroundColor: Theme.of(
+                          context,
+                        ).colorScheme.onPrimary,
                       ),
                     ),
             ),

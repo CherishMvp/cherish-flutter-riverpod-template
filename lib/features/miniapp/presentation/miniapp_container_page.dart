@@ -112,7 +112,9 @@ class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> wit
               overScrollMode: OverScrollMode.ALWAYS,
             ),
             onWebViewCreated: (controller) {
-              webViewController = controller;
+              setState(() {
+                webViewController = controller;
+              });
               controller.addJavaScriptHandler(
                 handlerName: 'JSBridge',
                 callback: (args) async {
