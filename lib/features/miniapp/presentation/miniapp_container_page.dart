@@ -25,12 +25,14 @@ class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> wit
   @override
   void initState() {
     super.initState();
+    AppLogger.i('🚀 [Lifecycle] MiniApp [${widget.appId}] Launching...');
     WidgetsBinding.instance.addObserver(this);
     _jsBridge = MiniAppJSBridge(ref.read(dioProvider));
   }
 
   @override
   void dispose() {
+    AppLogger.i('🛑 [Lifecycle] MiniApp [${widget.appId}] Closed.');
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
