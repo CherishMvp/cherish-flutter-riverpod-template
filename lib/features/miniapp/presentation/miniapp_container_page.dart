@@ -1,3 +1,5 @@
+import 'dart:collection';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,7 +23,7 @@ class MiniAppContainerPage extends ConsumerStatefulWidget {
 class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> with WidgetsBindingObserver {
   InAppWebViewController? webViewController;
   late final MiniAppJSBridge _jsBridge;
-  late PullToRefreshController pullToRefreshController;
+  PullToRefreshController? pullToRefreshController;
   String? dynamicTitle;
 
   @override
@@ -37,12 +39,15 @@ class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> wit
       }
     });
 
-    pullToRefreshController = PullToRefreshController(
-      settings: PullToRefreshSettings(color: Colors.blue),
-      onRefresh: () async {
-        webViewController?.reload();
-      },
-    );
+    // PullToRefresh is only supported on mobile platforms
+    if (!kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS)) {
+      pullToRefreshController = PullToRefreshController(
+        settings: PullToRefreshSettings(color: Colors.blue),
+        onRefresh: () async {
+          webViewController?.reload();
+        },
+      );
+    }
   }
 
   @override
@@ -111,6 +116,12 @@ class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> wit
               allowUniversalAccessFromFileURLs: true,
               overScrollMode: OverScrollMode.ALWAYS,
             ),
+            initialUserScripts: UnmodifiableListView<UserScript>([
+              UserScript(
+                source: "document.body.style.minHeight = '101vh';",
+                injectionTime: UserScriptInjectionTime.AT_DOCUMENT_END,
+              )
+            ]),
             onWebViewCreated: (controller) {
               setState(() {
                 webViewController = controller;
@@ -130,7 +141,7 @@ class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> wit
               );
             },
             onLoadStop: (controller, url) async {
-              pullToRefreshController.endRefreshing();
+              pullToRefreshController?.endRefreshing();
             },
             onConsoleMessage: (controller, consoleMessage) {
               AppLogger.d('JS Console: ${consoleMessage.message}');
