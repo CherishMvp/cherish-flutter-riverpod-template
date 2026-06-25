@@ -13,6 +13,47 @@ class MiniAppJSBridge {
       debugPrint('JSBridge Ping received with params: $params');
       return {'result': 'pong', 'timestamp': DateTime.now().millisecondsSinceEpoch};
     });
+
+    registerHandler('getSystemInfo', (params) async {
+      // Mock system info
+      return {
+        'model': 'Flutter Device',
+        'osVersion': '1.0',
+        'theme': 'light'
+      };
+    });
+
+    // Simple memory storage for demo purposes
+    final Map<String, dynamic> _mockStorage = {};
+
+    registerHandler('setStorage', (params) async {
+      final key = params['key'] as String?;
+      final data = params['data'];
+      if (key != null) {
+        _mockStorage[key] = data;
+        return true;
+      }
+      throw Exception('Key is required');
+    });
+
+    registerHandler('getStorage', (params) async {
+      final key = params['key'] as String?;
+      if (key != null) {
+        return _mockStorage[key];
+      }
+      throw Exception('Key is required');
+    });
+
+    registerHandler('ai.generate', (params) async {
+      final prompt = params['prompt'] as String?;
+      if (prompt == null || prompt.isEmpty) throw Exception('Prompt is required');
+      
+      // Simulate AI generation delay
+      await Future.delayed(const Duration(seconds: 1));
+      return {
+        'text': 'This is a mocked AI response for: "$prompt".\nIn Phase 3, this will connect to a real LLM.'
+      };
+    });
   }
 
   void registerHandler(String method, JSBridgeHandler handler) {

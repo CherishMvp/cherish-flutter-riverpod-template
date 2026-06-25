@@ -6,7 +6,7 @@ part of 'miniapp_manager.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$miniAppManagerHash() => r'd9a8c422abc4c4fa2973060f556c2df7d94c3cdc';
+String _$miniAppManagerHash() => r'9c3347443638e24843af547ecf8c10fa0ad1db6f';
 
 /// See also [MiniAppManager].
 @ProviderFor(MiniAppManager)

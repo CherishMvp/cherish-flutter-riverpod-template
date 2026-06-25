@@ -1,25 +1,59 @@
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/miniapp/miniapp_js_bridge.dart';
+import '../application/miniapp_manager.dart';
 import 'widgets/capsule_button.dart';
 
-class MiniAppContainerPage extends StatefulWidget {
+class MiniAppContainerPage extends ConsumerStatefulWidget {
   final String appId;
 
   const MiniAppContainerPage({super.key, required this.appId});
 
   @override
-  State<MiniAppContainerPage> createState() => _MiniAppContainerPageState();
+  ConsumerState<MiniAppContainerPage> createState() => _MiniAppContainerPageState();
 }
 
-class _MiniAppContainerPageState extends State<MiniAppContainerPage> {
+class _MiniAppContainerPageState extends ConsumerState<MiniAppContainerPage> {
   InAppWebViewController? webViewController;
   final MiniAppJSBridge _jsBridge = MiniAppJSBridge();
 
+  String _getMimeType(String filePath) {
+    if (filePath.endsWith('.html')) return 'text/html';
+    if (filePath.endsWith('.js')) return 'application/javascript';
+    if (filePath.endsWith('.css')) return 'text/css';
+    if (filePath.endsWith('.png')) return 'image/png';
+    if (filePath.endsWith('.jpg') || filePath.endsWith('.jpeg')) return 'image/jpeg';
+    if (filePath.endsWith('.json')) return 'application/json';
+    return 'text/plain';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final miniApps = ref.watch(miniAppManagerProvider);
+    final currentApp = miniApps.where((app) => app.appId == widget.appId).firstOrNull;
+
+    if (currentApp == null) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text('Mini-App not found or not installed'),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: () => context.pop(),
+                child: const Text('Back'),
+              )
+            ],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       body: Stack(
         children: [
@@ -31,6 +65,8 @@ class _MiniAppContainerPageState extends State<MiniAppContainerPage> {
               javaScriptEnabled: true,
               transparentBackground: true,
               resourceCustomSchemes: ['miniapp'],
+              allowFileAccessFromFileURLs: true,
+              allowUniversalAccessFromFileURLs: true,
             ),
             onWebViewCreated: (controller) {
               webViewController = controller;
@@ -50,50 +86,27 @@ class _MiniAppContainerPageState extends State<MiniAppContainerPage> {
               debugPrint('Intercepted Scheme Request: ${request.url}');
               
               if (request.url.scheme == 'miniapp') {
-                final String mockHtml = '''
-                  <!DOCTYPE html>
-                  <html lang="en">
-                  <head>
-                      <meta charset="UTF-8">
-                      <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-                      <title>MiniApp Test</title>
-                      <style>
-                          body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; background-color: #f0f0f0; }
-                          h1 { color: #333; }
-                          button { padding: 10px 20px; font-size: 16px; margin-top: 20px; border-radius: 8px; border: none; background-color: #007bff; color: white; }
-                      </style>
-                  </head>
-                  <body>
-                      <h1>Hello MiniApp ${widget.appId}</h1>
-                      <button id="pingBtn">Send Ping to Flutter</button>
-
-                      <script>
-                          document.getElementById('pingBtn').addEventListener('click', () => {
-                              const message = JSON.stringify({
-                                  method: 'ping',
-                                  params: { text: 'Hello from H5!' },
-                                  callbackId: 'cb_' + Date.now()
-                              });
-                              
-                              if (window.flutter_inappwebview && window.flutter_inappwebview.callHandler) {
-                                  window.flutter_inappwebview.callHandler('JSBridgeChannel', message).then(function(result) {
-                                      console.log("Response from Flutter: " + JSON.stringify(result));
-                                      alert("Response: " + JSON.stringify(result));
-                                  });
-                              } else {
-                                  console.error("Flutter InAppWebView channel not found");
-                              }
-                          });
-                      </script>
-                  </body>
-                  </html>
-                ''';
+                final path = request.url.path;
+                final localFilePath = '${currentApp.localPath}$path';
                 
-                return CustomSchemeResponse(
-                  data: Uint8List.fromList(mockHtml.codeUnits),
-                  contentType: 'text/html',
-                  contentEncoding: 'utf-8',
-                );
+                final file = File(localFilePath);
+                if (await file.exists()) {
+                  final data = await file.readAsBytes();
+                  final mimeType = _getMimeType(localFilePath);
+                  
+                  return CustomSchemeResponse(
+                    data: data,
+                    contentType: mimeType,
+                    contentEncoding: 'utf-8',
+                  );
+                } else {
+                  debugPrint('Local file not found: $localFilePath');
+                  return CustomSchemeResponse(
+                    data: Uint8List.fromList('404 Not Found'.codeUnits),
+                    contentType: 'text/plain',
+                    contentEncoding: 'utf-8',
+                  );
+                }
               }
               return null;
             },
