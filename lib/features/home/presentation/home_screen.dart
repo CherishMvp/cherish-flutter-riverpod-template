@@ -6,7 +6,6 @@ import 'package:cherish_flutter_riverpod_template/core/utils/toast_utils.dart';
 import 'package:cherish_flutter_riverpod_template/core/network/dio_client.dart';
 import 'package:cherish_flutter_riverpod_template/core/exceptions/api_exception.dart';
 import 'package:dio/dio.dart';
-import 'package:go_router/go_router.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -166,21 +165,6 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 32),
-              const Text(
-                'Mini-App Testing',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
-              ElevatedButton.icon(
-                icon: const Icon(Icons.store),
-                label: const Text('Enter Mini-App Market'),
-                onPressed: () => context.push('/miniapp-market'),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  backgroundColor: Colors.indigo,
-                  foregroundColor: Colors.white,
-                ),
-              ),
             ],
           ),
         ),

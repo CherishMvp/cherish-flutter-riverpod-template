@@ -10,7 +10,7 @@ class DatabaseHelper {
 
   Future<Database> get database async {
     if (_database != null) return _database!;
-    _database = await _initDB('miniapp_registry.db');
+    _database = await _initDB('app_database.db');
     return _database!;
   }
 
@@ -26,65 +26,12 @@ class DatabaseHelper {
   }
 
   Future _createDB(Database db, int version) async {
-    const idType = 'TEXT PRIMARY KEY';
-    const textType = 'TEXT';
-    const intType = 'INTEGER';
-
+    // 基础的空表或全局配置表，作为示范保留
     await db.execute('''
-CREATE TABLE miniapp_registry (
-  appId $idType,
-  name $textType NOT NULL,
-  description $textType,
-  iconUrl $textType,
-  active_version $textType NOT NULL,
-  status $intType DEFAULT 1,
-  install_time $intType NOT NULL,
-  last_used_time $intType,
-  extra_config $textType
+CREATE TABLE app_config (
+  id TEXT PRIMARY KEY,
+  value TEXT
 )
 ''');
-  }
-
-  Future<int> insertMiniApp(Map<String, dynamic> row) async {
-    final db = await instance.database;
-    return await db.insert('miniapp_registry', row, conflictAlgorithm: ConflictAlgorithm.replace);
-  }
-
-  Future<List<Map<String, dynamic>>> getAllMiniApps() async {
-    final db = await instance.database;
-    return await db.query('miniapp_registry');
-  }
-
-  Future<Map<String, dynamic>?> getMiniApp(String appId) async {
-    final db = await instance.database;
-    final maps = await db.query(
-      'miniapp_registry',
-      where: 'appId = ?',
-      whereArgs: [appId],
-    );
-    if (maps.isNotEmpty) {
-      return maps.first;
-    }
-    return null;
-  }
-
-  Future<int> updateMiniApp(Map<String, dynamic> row) async {
-    final db = await instance.database;
-    final id = row['appId'];
-    return await db.update(
-      'miniapp_registry',
-      row,
-      where: 'appId = ?',
-      whereArgs: [id],
-    );
-  }
-
-  Future<int> deleteMiniApp(String appId) async {
-    final db = await instance.database;
-    return await db.delete(
-      'miniapp_registry',
-      where: 'appId = ?',
-      whereArgs: [appId],
-    );
   }
 }
