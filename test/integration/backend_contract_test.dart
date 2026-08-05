@@ -6,6 +6,7 @@ import 'package:cherish_flutter_riverpod_template/core/network/auth_interceptor.
 import 'package:cherish_flutter_riverpod_template/features/auth/data/auth_repository.dart';
 import 'package:cherish_flutter_riverpod_template/features/auth/data/token_storage.dart';
 import 'package:cherish_flutter_riverpod_template/features/products/data/products_repository.dart';
+import 'package:cherish_flutter_riverpod_template/features/payment/data/mock_payment_repository.dart';
 
 const integrationBaseUrl = String.fromEnvironment('INTEGRATION_BASE_URL');
 
@@ -76,6 +77,39 @@ void main() {
       final products = await productsRepository.getProducts();
       expect(profile.email, email);
       expect(products, isNotEmpty);
+
+      final paymentRepository = MockPaymentRepository(client);
+      final pendingOrder = await paymentRepository.createOrder(
+        productId: 'flutter-demo-monthly',
+      );
+      expect(pendingOrder.status, 'PENDING');
+      final paidOrder = await paymentRepository.payOrder(
+        pendingOrder.outTradeNo,
+        outcome: 'success',
+      );
+      expect(paidOrder.status, 'SUCCESS');
+      final repeatedPayment = await paymentRepository.payOrder(
+        pendingOrder.outTradeNo,
+        outcome: 'success',
+      );
+      expect(repeatedPayment.status, 'SUCCESS');
+      await expectLater(
+        paymentRepository.payOrder(
+          pendingOrder.outTradeNo,
+          outcome: 'success',
+          amount: 1,
+        ),
+        throwsA(isA<ApiException>()),
+      );
+
+      final failedOrder = await paymentRepository.createOrder(
+        productId: 'flutter-demo-monthly',
+      );
+      final failedPayment = await paymentRepository.payOrder(
+        failedOrder.outTradeNo,
+        outcome: 'failed',
+      );
+      expect(failedPayment.status, 'FAILED');
 
       await tokenStore.saveTokens(
         accessToken: 'expired-access-for-integration-test',

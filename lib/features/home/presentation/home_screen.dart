@@ -5,6 +5,8 @@ import 'package:cherish_flutter_riverpod_template/core/utils/toast_utils.dart';
 import 'package:cherish_flutter_riverpod_template/features/auth/application/auth_notifier.dart';
 import 'package:cherish_flutter_riverpod_template/features/products/application/products_notifier.dart';
 import 'package:cherish_flutter_riverpod_template/features/products/presentation/products_section.dart';
+import 'package:cherish_flutter_riverpod_template/core/config/env_config.dart';
+import 'package:cherish_flutter_riverpod_template/features/payment/presentation/mock_payment_section.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -91,6 +93,10 @@ class HomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               const ProductsSection(),
+              if (EnvConfig.isDev) ...[
+                const SizedBox(height: 24),
+                const MockPaymentSection(),
+              ],
               const SizedBox(height: 24),
               const Text(
                 'Theme Modes',
