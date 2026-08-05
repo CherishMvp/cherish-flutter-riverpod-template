@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:cherish_flutter_riverpod_template/core/theme/app_theme.dart';
 import 'package:cherish_flutter_riverpod_template/core/utils/toast_utils.dart';
 import 'package:cherish_flutter_riverpod_template/features/auth/application/auth_notifier.dart';
@@ -97,6 +98,12 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: 24),
                 const MockPaymentSection(),
               ],
+              const SizedBox(height: 24),
+              OutlinedButton.icon(
+                onPressed: () => context.push('/payments'),
+                icon: const Icon(Icons.receipt_long),
+                label: const Text('View payment orders'),
+              ),
               const SizedBox(height: 24),
               const Text(
                 'Theme Modes',

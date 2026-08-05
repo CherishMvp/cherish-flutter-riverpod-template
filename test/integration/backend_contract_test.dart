@@ -7,6 +7,7 @@ import 'package:cherish_flutter_riverpod_template/features/auth/data/auth_reposi
 import 'package:cherish_flutter_riverpod_template/features/auth/data/token_storage.dart';
 import 'package:cherish_flutter_riverpod_template/features/products/data/products_repository.dart';
 import 'package:cherish_flutter_riverpod_template/features/payment/data/mock_payment_repository.dart';
+import 'package:cherish_flutter_riverpod_template/features/payment/data/payment_orders_repository.dart';
 
 const integrationBaseUrl = String.fromEnvironment('INTEGRATION_BASE_URL');
 
@@ -121,6 +122,13 @@ void main() {
         outcome: 'failed',
       );
       expect(failedPayment.status, 'FAILED');
+
+      final ordersPage = await PaymentOrdersRepository(client).getOrders();
+      expect(ordersPage.total, greaterThanOrEqualTo(2));
+      expect(
+        ordersPage.items.map((order) => order.outTradeNo),
+        contains(pendingOrder.outTradeNo),
+      );
 
       await tokenStore.saveTokens(
         accessToken: 'expired-access-for-integration-test',

@@ -6,6 +6,7 @@ import 'package:cherish_flutter_riverpod_template/features/auth/application/auth
 import 'package:cherish_flutter_riverpod_template/features/bootstrap/presentation/splash_screen.dart';
 import 'package:cherish_flutter_riverpod_template/features/auth/presentation/login_screen.dart';
 import 'package:cherish_flutter_riverpod_template/features/home/presentation/home_screen.dart';
+import 'package:cherish_flutter_riverpod_template/features/payment/presentation/payment_orders_screen.dart';
 
 part 'app_router.g.dart';
 
@@ -41,6 +42,10 @@ GoRouter appRouter(AppRouterRef ref) {
       ),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
+      GoRoute(
+        path: '/payments',
+        builder: (context, state) => const PaymentOrdersScreen(),
+      ),
     ],
     redirect: (context, state) {
       final authStateAsync = ref.read(authNotifierProvider);
