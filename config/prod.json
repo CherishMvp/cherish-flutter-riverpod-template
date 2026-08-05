@@ -1,4 +1,4 @@
 {
   "ENV_NAME": "prod",
-  "BASE_URL": "https://api.cherish.com"
+  "BASE_URL": "https://api.cherish.com/api/v1"
 }

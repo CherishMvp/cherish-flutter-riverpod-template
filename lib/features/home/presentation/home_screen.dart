@@ -1,62 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cherish_flutter_riverpod_template/features/auth/application/auth_notifier.dart';
 import 'package:cherish_flutter_riverpod_template/core/theme/app_theme.dart';
 import 'package:cherish_flutter_riverpod_template/core/utils/toast_utils.dart';
-import 'package:cherish_flutter_riverpod_template/core/network/dio_client.dart';
-import 'package:cherish_flutter_riverpod_template/core/exceptions/api_exception.dart';
-import 'package:dio/dio.dart';
+import 'package:cherish_flutter_riverpod_template/features/auth/application/auth_notifier.dart';
+import 'package:cherish_flutter_riverpod_template/features/products/application/products_notifier.dart';
+import 'package:cherish_flutter_riverpod_template/features/products/presentation/products_section.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
-  void _onLogout(WidgetRef ref) async {
+  Future<void> _onLogout(WidgetRef ref) async {
     ToastUtils.showLoading('Logging out...');
     await ref.read(authNotifierProvider.notifier).logout();
     ToastUtils.dismiss();
-  }
-
-  void _simulateSuccessfulApiCall(WidgetRef ref) async {
-    ToastUtils.showLoading('Fetching mock API...');
-    try {
-      final response = await ref
-          .read(dioProvider)
-          .get(
-            'https://jsonplaceholder.typicode.com/posts/1',
-            options: Options(headers: {'requiresAuth': false}),
-          );
-      ToastUtils.dismiss();
-      ToastUtils.showSuccess(
-        'Fetched: ${response.data['title'].toString().substring(0, 15)}...',
-      );
-    } catch (e) {
-      ToastUtils.dismiss();
-      ToastUtils.showError(e.toString());
-    }
-  }
-
-  void _simulateFailedApiCall(WidgetRef ref) async {
-    ToastUtils.showLoading('Triggering 404 API...');
-    try {
-      await ref.read(dioProvider).get('/invalid-endpoint-triggering-error');
-      ToastUtils.dismiss();
-    } on DioException catch (dioErr) {
-      ToastUtils.dismiss();
-      final apiException = ApiException.fromDioException(dioErr);
-      ToastUtils.showError('Mapped API Error: ${apiException.message}');
-    } catch (e) {
-      ToastUtils.dismiss();
-      ToastUtils.showError(e.toString());
-    }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authNotifierProvider);
     final themeMode = ref.watch(themeModeNotifierProvider);
-
     final user = authState.valueOrNull?.maybeWhen(
-      authenticated: (user) => user,
+      authenticated: (value) => value,
       orElse: () => null,
     );
 
@@ -66,34 +30,42 @@ class HomeScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
+            tooltip: 'Logout',
             onPressed: () => _onLogout(ref),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
+      body: RefreshIndicator(
+        onRefresh: () => ref.read(productsNotifierProvider.notifier).refresh(),
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Card(
                 elevation: 2,
                 child: Padding(
-                  padding: const EdgeInsets.all(20.0),
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     children: [
-                      const CircleAvatar(
+                      CircleAvatar(
                         radius: 40,
+                        backgroundImage: user?.avatar?.isNotEmpty == true
+                            ? NetworkImage(user!.avatar!)
+                            : null,
                         backgroundColor: Colors.teal,
-                        child: Icon(
-                          Icons.person,
-                          size: 50,
-                          color: Colors.white,
-                        ),
+                        child: user?.avatar?.isNotEmpty == true
+                            ? null
+                            : const Icon(
+                                Icons.person,
+                                size: 50,
+                                color: Colors.white,
+                              ),
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        user?.username ?? 'Anonymous',
+                        user?.name ?? user?.email ?? 'Authenticated user',
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -101,13 +73,24 @@ class HomeScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        user?.email ?? 'no-email@cherish.com',
+                        user?.email ?? 'No email returned',
                         style: const TextStyle(color: Colors.grey),
                       ),
+                      if (user?.role?.name != null) ...[
+                        const SizedBox(height: 4),
+                        Text('Role: ${user!.role!.name}'),
+                      ],
                     ],
                   ),
                 ),
               ),
+              const SizedBox(height: 24),
+              const Text(
+                'Products',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
+              const ProductsSection(),
               const SizedBox(height: 24),
               const Text(
                 'Theme Modes',
@@ -139,32 +122,6 @@ class HomeScreen extends ConsumerWidget {
                       .setThemeMode(newSelection.first);
                 },
               ),
-              const SizedBox(height: 32),
-              const Text(
-                'Http Client (Dio) Demo',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
-              ElevatedButton.icon(
-                icon: const Icon(Icons.check_circle_outline),
-                label: const Text('Simulate Successful API Request'),
-                onPressed: () => _simulateSuccessfulApiCall(ref),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.error_outline),
-                label: const Text('Simulate 404 API Error Mapping'),
-                onPressed: () => _simulateFailedApiCall(ref),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.red,
-                  side: const BorderSide(color: Colors.red),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-              ),
-              const SizedBox(height: 32),
             ],
           ),
         ),

@@ -1,0 +1,4 @@
+{
+  "ENV_NAME": "dev",
+  "BASE_URL": "http://localhost:3010/api/v1"
+}

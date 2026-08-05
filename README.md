@@ -9,7 +9,21 @@ A robust, production-ready Flutter template implementing a clean, feature-first 
 flutter pub get
 ```
 
-### 2. Code Generation (Crucial Step)
+### 2. Backend API environments
+
+The app reads `ENV_NAME` and `BASE_URL` through `--dart-define-from-file`.
+
+```bash
+flutter run --dart-define-from-file=config/dev.desktop.json -d windows
+flutter run --dart-define-from-file=config/dev.android.json -d <android-device>
+flutter build windows --dart-define-from-file=config/prod.json
+```
+
+Development desktop uses `http://localhost:3010/api/v1`; Android emulator uses
+`http://10.0.2.2:3010/api/v1`. `config/dev.json` remains as a desktop-compatible
+development alias.
+
+### 3. Code Generation (Crucial Step)
 This project relies heavily on code generation for State Management (`Riverpod`) and Immutable Data Models (`Freezed`).
 
 **During Active Development (Auto-Generate on save):**

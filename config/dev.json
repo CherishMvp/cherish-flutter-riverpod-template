@@ -1,4 +1,4 @@
 {
   "ENV_NAME": "dev",
-  "BASE_URL": "https://api.dev.cherish.com"
+  "BASE_URL": "http://localhost:3010/api/v1"
 }

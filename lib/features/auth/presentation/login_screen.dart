@@ -1,44 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cherish_flutter_riverpod_template/features/auth/application/auth_notifier.dart';
+import 'package:cherish_flutter_riverpod_template/features/auth/application/login_form_notifier.dart';
+import 'package:cherish_flutter_riverpod_template/core/exceptions/api_exception.dart';
 import 'package:cherish_flutter_riverpod_template/core/utils/toast_utils.dart';
 
-class LoginScreen extends ConsumerStatefulWidget {
+class LoginScreen extends ConsumerWidget {
   const LoginScreen({super.key});
 
   @override
-  ConsumerState<LoginScreen> createState() => _LoginScreenState();
-}
-
-class _LoginScreenState extends ConsumerState<LoginScreen> {
-  final _usernameController = TextEditingController();
-  final _passwordController = TextEditingController();
-
-  @override
-  void dispose() {
-    _usernameController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
-
-  void _onLogin() async {
-    final username = _usernameController.text;
-    final password = _passwordController.text;
-
-    ToastUtils.showLoading('Logging in...');
-    await ref.read(authNotifierProvider.notifier).login(username, password);
-    ToastUtils.dismiss();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     ref.listen<AsyncValue<dynamic>>(authNotifierProvider, (previous, next) {
       if (next.hasError && !next.isLoading) {
-        ToastUtils.showError(next.error.toString().replaceAll('Exception: ', ''));
+        ToastUtils.showError(
+          userFacingErrorMessage(next.error, fallback: '登录失败，请检查邮箱和密码'),
+        );
       }
     });
 
     final authState = ref.watch(authNotifierProvider);
+    final formState = ref.watch(loginFormNotifierProvider);
     final isLoading = authState.isLoading;
 
     return Scaffold(
@@ -51,33 +32,32 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(
-                  Icons.lock_outline,
-                  size: 80,
-                  color: Colors.teal,
-                ),
+                const Icon(Icons.lock_outline, size: 80, color: Colors.teal),
                 const SizedBox(height: 32),
                 const Text(
                   'Welcome to Cherish App',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 32),
                 TextField(
-                  controller: _usernameController,
+                  onChanged: (value) => ref
+                      .read(loginFormNotifierProvider.notifier)
+                      .updateEmail(value),
+                  keyboardType: TextInputType.emailAddress,
+                  autocorrect: false,
                   decoration: const InputDecoration(
-                    labelText: 'Username',
-                    prefixIcon: Icon(Icons.person),
+                    labelText: 'Email',
+                    prefixIcon: Icon(Icons.email_outlined),
                     border: OutlineInputBorder(),
                   ),
                   enabled: !isLoading,
                 ),
                 const SizedBox(height: 16),
                 TextField(
-                  controller: _passwordController,
+                  onChanged: (value) => ref
+                      .read(loginFormNotifierProvider.notifier)
+                      .updatePassword(value),
                   obscureText: true,
                   decoration: const InputDecoration(
                     labelText: 'Password',
@@ -88,7 +68,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
                 const SizedBox(height: 24),
                 ElevatedButton(
-                  onPressed: isLoading ? null : _onLogin,
+                  onPressed: isLoading
+                      ? null
+                      : () async {
+                          ToastUtils.showLoading('Logging in...');
+                          await ref
+                              .read(loginFormNotifierProvider.notifier)
+                              .submit();
+                          ToastUtils.dismiss();
+                        },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.teal,
                     foregroundColor: Colors.white,
@@ -106,11 +94,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             valueColor: AlwaysStoppedAnimation(Colors.white),
                           ),
                         )
-                      : const Text(
-                          'Login',
-                          style: TextStyle(fontSize: 16),
-                        ),
+                      : const Text('Login', style: TextStyle(fontSize: 16)),
                 ),
+                if (formState.email.isEmpty || formState.password.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 12),
+                    child: Text(
+                      'Use the email and password provided by the backend test fixture.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  ),
               ],
             ),
           ),

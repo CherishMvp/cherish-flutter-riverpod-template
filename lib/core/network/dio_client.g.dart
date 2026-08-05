@@ -6,11 +6,11 @@ part of 'dio_client.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$tokenStorageHash() => r'2077f9fffbb73098d5ef75944e4bca1055d22354';
+String _$tokenStorageHash() => r'bed8050f0215170cfb1ca6403991411d10ce928c';
 
 /// See also [tokenStorage].
 @ProviderFor(tokenStorage)
-final tokenStorageProvider = AutoDisposeProvider<TokenStorage>.internal(
+final tokenStorageProvider = AutoDisposeProvider<TokenStore>.internal(
   tokenStorage,
   name: r'tokenStorageProvider',
   debugGetCreateSourceHash:
@@ -19,8 +19,23 @@ final tokenStorageProvider = AutoDisposeProvider<TokenStorage>.internal(
   allTransitiveDependencies: null,
 );
 
-typedef TokenStorageRef = AutoDisposeProviderRef<TokenStorage>;
-String _$dioHash() => r'2bc3e912f4ca6aa892a3e6c4e3c63ead5199489e';
+typedef TokenStorageRef = AutoDisposeProviderRef<TokenStore>;
+String _$authRepositoryHash() => r'6d1ffb6d19f390fa8130f4bbe28f19ecac6b9ff3';
+
+/// See also [authRepository].
+@ProviderFor(authRepository)
+final authRepositoryProvider = AutoDisposeProvider<AuthRepository>.internal(
+  authRepository,
+  name: r'authRepositoryProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$authRepositoryHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef AuthRepositoryRef = AutoDisposeProviderRef<AuthRepository>;
+String _$dioHash() => r'4d2f7296c68460c74d776bd807f8163f71ad2073';
 
 /// See also [dio].
 @ProviderFor(dio)

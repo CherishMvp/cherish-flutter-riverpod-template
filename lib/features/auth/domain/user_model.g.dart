@@ -8,16 +8,24 @@ part of 'user_model.dart';
 
 _$UserModelImpl _$$UserModelImplFromJson(Map<String, dynamic> json) =>
     _$UserModelImpl(
-      id: json['id'] as String,
-      username: json['username'] as String,
-      email: json['email'] as String,
-      avatarUrl: json['avatar_url'] as String?,
+      id: (json['id'] as num).toInt(),
+      email: json['email'] as String?,
+      name: json['name'] as String?,
+      avatar: json['avatar'] as String?,
+      role: json['role'] == null
+          ? null
+          : RoleModel.fromJson(json['role'] as Map<String, dynamic>),
+      createdAt: DateTime.parse(json['createdAt'] as String),
+      updatedAt: DateTime.parse(json['updatedAt'] as String),
     );
 
 Map<String, dynamic> _$$UserModelImplToJson(_$UserModelImpl instance) =>
     <String, dynamic>{
       'id': instance.id,
-      'username': instance.username,
       'email': instance.email,
-      'avatar_url': instance.avatarUrl,
+      'name': instance.name,
+      'avatar': instance.avatar,
+      'role': instance.role,
+      'createdAt': instance.createdAt.toIso8601String(),
+      'updatedAt': instance.updatedAt.toIso8601String(),
     };
