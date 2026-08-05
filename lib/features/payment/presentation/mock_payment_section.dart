@@ -61,19 +61,22 @@ class _PaymentCard extends StatelessWidget {
             ] else ...[
               Text('Order: ${order.outTradeNo}\nStatus: ${order.status}'),
               const SizedBox(height: 8),
-              FilledButton(
-                onPressed: () async {
-                  await ref.read(mockPaymentNotifierProvider.notifier).paySuccess();
-                  if (ref.read(mockPaymentNotifierProvider).valueOrNull?.status == 'SUCCESS') {
-                    ToastUtils.showSuccess('Mock payment succeeded');
-                  }
-                },
-                child: const Text('Simulate success'),
-              ),
-              OutlinedButton(
-                onPressed: () => ref.read(mockPaymentNotifierProvider.notifier).payFailure(),
-                child: const Text('Simulate failure'),
-              ),
+              if (order.status == 'PENDING') ...[
+                FilledButton(
+                  onPressed: () async {
+                    await ref.read(mockPaymentNotifierProvider.notifier).paySuccess();
+                    if (ref.read(mockPaymentNotifierProvider).valueOrNull?.status == 'SUCCESS') {
+                      ToastUtils.showSuccess('Mock payment succeeded');
+                    }
+                  },
+                  child: const Text('Simulate success'),
+                ),
+                OutlinedButton(
+                  onPressed: () => ref.read(mockPaymentNotifierProvider.notifier).payFailure(),
+                  child: const Text('Simulate failure'),
+                ),
+              ] else
+                const Text('This order is final and cannot be paid again.'),
             ],
             if (products.isEmpty) const Text('No products available.'),
           ],

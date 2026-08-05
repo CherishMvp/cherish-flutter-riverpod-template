@@ -96,6 +96,17 @@ void main() {
       await expectLater(
         paymentRepository.payOrder(
           pendingOrder.outTradeNo,
+          outcome: 'failed',
+        ),
+        throwsA(
+          isA<ApiException>()
+              .having((error) => error.statusCode, 'statusCode', 400)
+              .having((error) => error.message, 'message', contains('SUCCESS')),
+        ),
+      );
+      await expectLater(
+        paymentRepository.payOrder(
+          pendingOrder.outTradeNo,
           outcome: 'success',
           amount: 1,
         ),
