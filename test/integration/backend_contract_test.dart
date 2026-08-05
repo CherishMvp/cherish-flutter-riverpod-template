@@ -80,7 +80,7 @@ void main() {
 
       final paymentRepository = MockPaymentRepository(client);
       final pendingOrder = await paymentRepository.createOrder(
-        productId: 'flutter-demo-monthly',
+        productId: '1',
       );
       expect(pendingOrder.status, 'PENDING');
       final paidOrder = await paymentRepository.payOrder(
@@ -103,7 +103,7 @@ void main() {
       );
 
       final failedOrder = await paymentRepository.createOrder(
-        productId: 'flutter-demo-monthly',
+        productId: '1',
       );
       final failedPayment = await paymentRepository.payOrder(
         failedOrder.outTradeNo,

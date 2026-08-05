@@ -92,7 +92,7 @@ class HomeScreen extends ConsumerWidget {
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
-              const ProductsSection(),
+              if (!EnvConfig.isDev) const ProductsSection(),
               if (EnvConfig.isDev) ...[
                 const SizedBox(height: 24),
                 const MockPaymentSection(),
