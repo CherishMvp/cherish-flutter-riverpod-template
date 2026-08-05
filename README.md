@@ -2,6 +2,8 @@
 
 A robust, production-ready Flutter template implementing a clean, feature-first architecture using the Riverpod + Freezed ecosystem.
 
+> 📖 **快速开发指南**: 请参考 [docs/FAST_DEV_PRACTICES.md](docs/FAST_DEV_PRACTICES.md) 了解新业务开发规范、防跳闪路由、网络与状态管理最佳实践。
+
 ## 🚀 Getting Started
 
 ### 1. Install Dependencies
